@@ -1,2 +1,9 @@
-# KSFDReferee
-KSFD referee management system
+# 심판 관리 시스템
+
+대한장애인사격연맹 사무처용 심판 관리 화면입니다.
+
+- 화면: 이 저장소의 `index.html` (깃허브 페이지로 배포)
+- 자료: 수파베이스 프로젝트 `ksfd-referee` (로그인한 계정만 읽고 쓸 수 있음)
+- 표 구조: `schema.sql`
+
+심판 개인 자료는 이 저장소에 올리지 않습니다.

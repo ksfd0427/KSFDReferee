@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>심판 관리 시스템 · 대한장애인사격연맹</title>
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#fff; --line:#dfe3e8; --line2:#eceff2;
+  --ink:#1b2430; --sub:#5b6675; --faint:#8b95a3;
+  --navy:#16324f; --navy2:#22486f; --accent:#1f6feb;
+  --ok:#1a7f4b; --ok-bg:#e4f4ea; --warn:#9a5b00; --warn-bg:#fdf0d5; --bad:#b3261e; --bad-bg:#fde7e5; --none:#6b7280; --none-bg:#eef0f3;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif}
+header{background:var(--navy);color:#fff}
+.top{max-width:1320px;margin:0 auto;padding:14px 24px 0;display:flex;align-items:baseline;gap:14px}
+.top h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.top .org{font-size:12.5px;opacity:.72}
+.top .who{margin-left:auto;font-size:12.5px;display:flex;gap:10px;align-items:center;opacity:.9}
+.top .who button{font:inherit;font-size:12px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 10px;cursor:pointer}
+.top .who button:hover{background:rgba(255,255,255,.12)}
+#login{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:10}
+#login form{background:#fff;border-radius:12px;padding:30px 30px 26px;width:340px;max-width:calc(100vw - 32px)}
+#login h2{margin:0 0 2px;font-size:19px;color:var(--navy)}
+#login p{margin:0 0 20px;font-size:12.5px;color:var(--sub)}
+#login label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 4px}
+#login input{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit}
+#login button{width:100%;height:40px;margin-top:20px;border:0;border-radius:7px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#login .err{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
+body.locked header,body.locked main{display:none}
+nav{max-width:1320px;margin:0 auto;padding:10px 24px 0;display:flex;gap:2px;flex-wrap:wrap}
+nav a{padding:9px 14px;font-size:13.5px;color:rgba(255,255,255,.62);border-radius:6px 6px 0 0;text-decoration:none;cursor:default}
+nav a.on{background:var(--bg);color:var(--navy);font-weight:700}
+nav a small{font-size:10.5px;opacity:.7;margin-left:4px}
+main{max-width:1320px;margin:0 auto;padding:22px 24px 60px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tile:hover{border-color:#b9c2cd}
+.tile.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.tile .k{font-size:12.5px;color:var(--sub)}
+.tile .v{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.25}
+.tile .v small{font-size:13px;font-weight:500;color:var(--faint);margin-left:3px}
+.tile .n{font-size:12px;color:var(--faint)}
+.tile.warn .v{color:var(--warn)} .tile.bad .v{color:var(--bad)}
+.bar{background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 0 0;border-bottom:0;padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar input[type=search],.bar select{height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+.bar input[type=search]{width:220px}
+.bar .sp{flex:1}
+.bar label.chk{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);user-select:none}
+.btn{height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.btn:hover{background:#f6f8fa}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.pri:hover{background:var(--navy2)}
+.wrap{background:var(--panel);border:1px solid var(--line);border-radius:0 0 10px 10px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:1060px}
+th,td{padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line2)}
+th{position:sticky;top:0;background:#f8f9fb;font-size:12.5px;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+th .ar{font-size:10px;color:var(--faint);margin-left:3px}
+th.grp{cursor:default;text-align:center;border-left:1px solid var(--line);font-size:12px;color:var(--navy);background:#eef2f6}
+td.num,th.num{font-variant-numeric:tabular-nums}
+td.l,th.l{border-left:1px solid var(--line2)}
+tbody tr:hover{background:#f7f9fc}
+td.nm{font-weight:600}
+td.dim{color:var(--faint)}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px}
+.c-ok{background:var(--ok-bg);color:var(--ok)} .c-warn{background:var(--warn-bg);color:var(--warn)} .c-bad{background:var(--bad-bg);color:var(--bad)} .c-none{background:var(--none-bg);color:var(--none)}
+.gr{display:inline-block;min-width:22px;text-align:center;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:#fff}
+.dleft{font-size:12px;color:var(--faint);margin-left:6px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--faint)}
+.empty{padding:40px;text-align:center;color:var(--faint)}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.bar input[type=search]{width:100%}}
+</style>
+</head>
+<body class="locked">
+<div id="login">
+  <form id="lf" autocomplete="off">
+    <h2>심판 관리 시스템</h2>
+    <p>대한장애인사격연맹 사무처 전용</p>
+    <label for="uid">아이디</label><input id="uid" autocomplete="username">
+    <label for="upw">비밀번호</label><input id="upw" type="password" autocomplete="current-password">
+    <button type="submit">로그인</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</div>
+<header>
+  <div class="top">
+    <h1>심판 관리 시스템</h1><span class="org">대한장애인사격연맹</span><span class="who"><span id="who"></span><button id="logout">로그아웃</button></span>
+  </div>
+  <nav>
+    <a>첫 화면<small>준비 중</small></a>
+    <a class="on">심판 명단</a>
+    <a>국내 자격<small>준비 중</small></a>
+    <a>국제 자격<small>준비 중</small></a>
+    <a>자격증 발급<small>준비 중</small></a>
+    <a>활동 실적<small>준비 중</small></a>
+    <a>증명서 발급<small>준비 중</small></a>
+    <a>명단 출력<small>준비 중</small></a>
+  </nav>
+</header>
+<main>
+  <div class="tiles" id="tiles"></div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="이름·자격번호 검색">
+    <select id="fType"><option value="">자격 종류 전체</option></select>
+    <select id="fStatus"><option value="">국내 자격 상태 전체</option><option value="ok">유효</option><option value="warn">만료 임박 (90일 이내)</option><option value="bad">만료</option><option value="none">국내 자격 없음</option></select>
+    <select id="fYear"><option value="">만료 연도 전체</option></select>
+    <select id="fIntl"><option value="">국제 자격 전체</option><option value="y">국제심판</option><option value="a">국제심판 · 활동중</option><option value="n">국제 자격 없음</option></select>
+    <span class="sp"></span>
+    <button class="btn" id="reset">조건 지우기</button>
+    <button class="btn pri" id="csv">엑셀로 내보내기</button>
+  </div>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2" data-k="name">이름<span class="ar"></span></th>
+          <th rowspan="2" data-k="birth" class="num">생년월일<span class="ar"></span></th>
+          <th colspan="6" class="grp">국내 자격</th>
+          <th colspan="2" class="grp">국제 자격</th>
+        </tr>
+        <tr>
+          <th data-k="type" class="l">종류<span class="ar"></span></th>
+          <th data-k="no" class="num">자격번호<span class="ar"></span></th>
+          <th data-k="issued" class="num">취득(발급)일<span class="ar"></span></th>
+          <th data-k="course">근거 강습회<span class="ar"></span></th>
+          <th data-k="expires" class="num">만료일<span class="ar"></span></th>
+          <th data-k="status">상태<span class="ar"></span></th>
+          <th data-k="grade" class="l">등급<span class="ar"></span></th>
+          <th data-k="active">활동<span class="ar"></span></th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>조건에 맞는 심판이 없습니다.</div>
+  </div>
+  <div class="foot"><span id="count"></span><span id="src"></span></div>
+</main>
+<script>
+window.startApp=(function(){
+  const D = window.REF_DATA || {people:[],sources:[],generated:''};
+  const today = new Date(); today.setHours(0,0,0,0);
+  const DAY = 86400000, SOON = 90;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // 한 사람당 한 줄: 국내 자격은 만료일이 가장 늦은 것을 대표로 쓴다.
+  const rows = D.people.map(p => {
+    const dm = (p.domestic||[]).slice().sort((a,b)=> (b.expires||'').localeCompare(a.expires||''))[0] || null;
+    const it = (p.intl||[])[0] || null;
+    let status='none', left=null;
+    if (dm && dm.expires){
+      left = Math.round((new Date(dm.expires+'T00:00:00') - today)/DAY);
+      status = left < 0 ? 'bad' : (left <= SOON ? 'warn' : 'ok');
+    }
+    return {id:p.id, name:p.name, birth:p.birth||'', type:dm?dm.type:'', no:dm?dm.no:'', issued:dm?dm.issued:'', course:dm?dm.course:'',
+            expires:dm?dm.expires:'', status, left, grade:it?it.grade:'', active:it?(it.active?'활동중':'—'):'', hasIntl:!!it, intlActive:!!(it&&it.active)};
+  });
+  const ST = {ok:['유효','c-ok'], warn:['만료 임박','c-warn'], bad:['만료','c-bad'], none:['없음','c-none']};
+  const ORDER = {bad:0,warn:1,ok:2,none:3};
+
+  // 요약
+  const cnt = f => rows.filter(f).length;
+  const tiles = [
+    {k:'전체 심판', v:rows.length, n:'국내·국제 합산 인원', set:{}},
+    {k:'국내 자격 유효', v:cnt(r=>r.status==='ok'||r.status==='warn'), n:'만료 임박 포함', set:{}, cls:''},
+    {k:'90일 안에 만료', v:cnt(r=>r.status==='warn'), n:'갱신 대상', set:{fStatus:'warn'}, cls:'warn'},
+    {k:'만료됨', v:cnt(r=>r.status==='bad'), n:'갱신하지 않은 자격', set:{fStatus:'bad'}, cls:'bad'},
+    {k:'국제심판', v:cnt(r=>r.hasIntl), n:'활동중 '+cnt(r=>r.intlActive)+'명', set:{fIntl:'y'}},
+  ];
+  $('tiles').innerHTML = tiles.map((t,i)=>`<button class="tile ${t.cls||''}" data-i="${i}"><div class="k">${t.k}</div><div class="v">${t.v}<small>명</small></div><div class="n">${t.n}</div></button>`).join('');
+  $('tiles').addEventListener('click', e=>{
+    const b = e.target.closest('.tile'); if(!b) return;
+    clearFilters(); const s = tiles[+b.dataset.i].set; for (const k in s) $(k).value = s[k]; draw();
+  });
+
+  // 조건 목록 채우기
+  [...new Set(rows.map(r=>r.type).filter(Boolean))].sort().forEach(v=>$('fType').insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`));
+  [...new Set(rows.map(r=>r.expires.slice(0,4)).filter(Boolean))].sort().forEach(v=>$('fYear').insertAdjacentHTML('beforeend',`<option value="${v}">${v}년 만료</option>`));
+
+  const MASK = new URLSearchParams(location.search).get('mask')==='1'; // 캡처용
+  let sortK='expires', sortDir=1;
+  const maskName = s => s.length<=1 ? s : s[0] + '○'.repeat(s.length-1);
+  const maskBirth = s => s ? s.slice(0,4)+'-••-••' : '';
+
+  function filtered(){
+    const q = $('q').value.trim().toLowerCase(), ft=$('fType').value, fs=$('fStatus').value, fy=$('fYear').value, fi=$('fIntl').value;
+    return rows.filter(r =>
+      (!q || r.name.toLowerCase().includes(q) || r.no.toLowerCase().includes(q)) &&
+      (!ft || r.type===ft) && (!fs || r.status===fs) && (!fy || r.expires.startsWith(fy)) &&
+      (!fi || (fi==='y'&&r.hasIntl) || (fi==='a'&&r.intlActive) || (fi==='n'&&!r.hasIntl))
+    ).sort((a,b)=>{
+      let x=a[sortK], y=b[sortK];
+      if (sortK==='status'){ x=ORDER[x]; y=ORDER[y]; return (x-y)*sortDir || a.name.localeCompare(b.name,'ko'); }
+      if (!x && y) return 1; if (x && !y) return -1;           // 빈 값은 항상 아래로
+      return String(x).localeCompare(String(y),'ko')*sortDir || a.name.localeCompare(b.name,'ko');
+    });
+  }
+  function draw(){
+    const m = MASK, list = filtered();
+    $('tb').innerHTML = list.map(r=>{
+      const [lab,cls] = ST[r.status];
+      const left = r.status==='warn' ? `<span class="dleft">${r.left}일 남음</span>` : (r.status==='bad' ? `<span class="dleft">${-r.left}일 지남</span>` : '');
+      return `<tr>
+        <td class="nm">${esc(m?maskName(r.name):r.name)}</td>
+        <td class="num ${r.birth?'':'dim'}">${r.birth?esc(m?maskBirth(r.birth):r.birth):'미입력'}</td>
+        <td class="l ${r.type?'':'dim'}">${esc(r.type||'—')}</td>
+        <td class="num">${esc(r.no)}</td>
+        <td class="num">${esc(r.issued)}</td>
+        <td>${esc(r.course)}</td>
+        <td class="num">${esc(r.expires)}${left}</td>
+        <td><span class="chip ${cls}">${lab}</span></td>
+        <td class="l">${r.grade?`<span class="gr">${esc(r.grade)}</span>`:'<span class="dim" style="color:var(--faint)">—</span>'}</td>
+        <td class="${r.active==='활동중'?'':'dim'}">${esc(r.active||'')}</td>
+      </tr>`;
+    }).join('');
+    $('empty').hidden = list.length>0;
+    $('count').textContent = `${list.length}명 표시 / 전체 ${rows.length}명 · 기준일 ${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+    document.querySelectorAll('th[data-k]').forEach(th=>{ th.querySelector('.ar').textContent = th.dataset.k===sortK ? (sortDir>0?'▲':'▼') : ''; });
+    document.querySelectorAll('.tile').forEach((b,i)=>{
+      const s = tiles[i].set, keys = Object.keys(s);
+      b.classList.toggle('on', keys.length>0 && keys.every(k=>$(k).value===s[k]));
+    });
+  }
+  function clearFilters(){ ['q','fType','fStatus','fYear','fIntl'].forEach(id=>$(id).value=''); }
+
+  document.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{
+    if (sortK===th.dataset.k) sortDir=-sortDir; else { sortK=th.dataset.k; sortDir=1; } draw();
+  }));
+  ['q','fType','fStatus','fYear','fIntl'].forEach(id=>$(id).addEventListener('input',draw));
+  $('reset').addEventListener('click',()=>{ clearFilters(); draw(); });
+  $('csv').addEventListener('click',()=>{
+    const head=['이름','생년월일','국내 자격 종류','자격번호','취득(발급)일','근거 강습회','만료일','상태','국제 등급','국제 활동'];
+    const lines=[head].concat(filtered().map(r=>[r.name,r.birth,r.type,r.no,r.issued,r.course,r.expires,ST[r.status][0],r.grade,r.active==='—'?'':r.active]));
+    const csv='﻿'+lines.map(l=>l.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='심판명단_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  $('src').textContent = '자료: ' + (D.sources||[]).join(', ') + '';
+  draw();
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// 로그인과 자료 불러오기 (수파베이스). 자료는 로그인한 계정만 읽을 수 있다.
+(function(){
+  const SB_URL = "https://bltmvhdrtrityspcdrif.supabase.co";
+  const SB_KEY = "sb_publishable_gCfJwdm-XKi1s0gOd4nxXQ_L4RP3bkv";   // 공개용 키 (브라우저에 두어도 되는 키)
+  const ID_DOMAIN = "@ksfd-referee.local";                          // 아이디만 넣으면 이 주소를 붙여 로그인한다
+  const $ = id => document.getElementById(id);
+  const sb = window.sb = supabase.createClient(SB_URL, SB_KEY);
+
+  async function loadData(){
+    const { data, error } = await sb.from("people")
+      .select("id,name,birth,region,status,domestic_licenses(type,license_no,acquired_on,issued_on,expires_on,status,courses(name)),intl_licenses(kind,body,grade,active)")
+      .order("name");
+    if (error) throw error;
+    window.REF_DATA = { sources:["심판 관리 시스템 데이터베이스"], people: data.map(p => ({
+      id:p.id, name:p.name, birth:p.birth||"",
+      domestic:(p.domestic_licenses||[]).map(d => ({ type:d.type, no:d.license_no, issued:d.issued_on||d.acquired_on||"", expires:d.expires_on||"", course:d.courses?d.courses.name:"" })),
+      intl:(p.intl_licenses||[]).map(i => ({ grade:i.grade||"", active:!!i.active }))
+    })) };
+  }
+  async function enter(user){
+    $("lerr").style.color = "var(--sub)"; $("lerr").textContent = "자료를 불러오는 중입니다…";
+    try { await loadData(); }
+    catch(e){ $("lerr").style.color = ""; $("lerr").textContent = "자료를 불러오지 못했습니다: " + (e.message||e); return; }
+    $("login").remove(); document.body.classList.remove("locked");
+    $("who").textContent = (user.email||"").replace(ID_DOMAIN,"") + " 님";
+    window.startApp();
+  }
+  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+  window.addEventListener("DOMContentLoaded", async () => {
+    const { data:{ session } } = await sb.auth.getSession();
+    if (session) { enter(session.user); return; }
+    $("uid").focus();
+    $("lf").addEventListener("submit", async e => {
+      e.preventDefault();
+      const id = $("uid").value.trim(), pw = $("upw").value;
+      if (!id || !pw) return;
+      $("lerr").style.color = ""; $("lerr").textContent = "";
+      const btn = $("lf").querySelector("button"); btn.disabled = true;
+      const { data, error } = await sb.auth.signInWithPassword({ email: id.includes("@") ? id : id + ID_DOMAIN, password: pw });
+      btn.disabled = false;
+      if (error) { $("lerr").textContent = "아이디 또는 비밀번호가 맞지 않습니다."; $("upw").value = ""; return; }
+      enter(data.user);
+    });
+  });
+})();
+</script>
+</body>
+</html>

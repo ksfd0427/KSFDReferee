@@ -13,18 +13,30 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif}
-header{background:var(--navy);color:#fff}
-.top{max-width:1320px;margin:0 auto;padding:14px 24px 0;display:flex;align-items:baseline;gap:14px}
-.top h1{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
-.top .org{font-size:12.5px;opacity:.72}
-.top .who{margin-left:auto;font-size:12.5px;display:flex;gap:10px;align-items:center;opacity:.9}
-.top .who button{font:inherit;font-size:12px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 10px;cursor:pointer}
+header{background:var(--navy);color:#fff;position:fixed;left:0;top:0;bottom:0;width:196px;display:flex;flex-direction:column;overflow:auto;z-index:10}
+.top{padding:20px 18px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.top h1{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.top .org{font-size:12px;opacity:.72}
+.top .who{order:9;margin-top:auto;padding-top:14px;font-size:12.5px;display:flex;flex-direction:column;gap:6px;align-items:stretch;opacity:.9}
+.top .who button{font:inherit;font-size:12px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:7px;padding:5px 10px;cursor:pointer}
 .top .who button:hover{background:rgba(255,255,255,.12)}
-nav{max-width:1320px;margin:0 auto;padding:10px 24px 0;display:flex;gap:2px;flex-wrap:wrap}
-nav a{padding:9px 14px;font-size:13.5px;color:rgba(255,255,255,.75);border-radius:6px 6px 0 0;text-decoration:none}
-nav a:hover{color:#fff}
-nav a.on{background:var(--bg);color:var(--navy);font-weight:700}
-main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
+nav{order:-1;padding:0 10px 10px;display:flex;flex-direction:column;gap:2px}
+nav a{display:block;padding:9px 12px;font-size:14px;color:rgba(255,255,255,.78);border-radius:7px;text-decoration:none}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+nav a.on{background:#fff;color:var(--navy);font-weight:700}
+main{margin-left:196px;max-width:1500px;padding:22px 26px 70px}
+th[data-s]{cursor:pointer}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.pv{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-height:calc(100vh - 32px);overflow:auto}
+.pv .ph{width:132px;height:174px;margin:0 auto 10px;border:1px dashed var(--line);border-radius:8px;background:#fafbfc center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12.5px}
+.pv h3{margin:0;text-align:center;font-size:17px}
+.pv .en{text-align:center;font-size:12.5px;color:var(--faint);min-height:18px}
+.pv dl{margin:10px 0 0;display:grid;grid-template-columns:78px 1fr;gap:5px 8px;font-size:13px}
+.pv dt{color:var(--faint)} .pv dd{margin:0;white-space:normal;word-break:break-all}
+.pv h4{margin:14px 0 4px;font-size:12.5px;color:var(--navy);border-top:1px solid var(--line2);padding-top:10px}
+.pv .act{font-size:12.5px;padding:2px 0;white-space:normal}
+.pv .navi{display:flex;gap:6px;margin-top:12px} .pv .navi .btn{flex:1;justify-content:center}
+tbody tr.sel{background:#e8eff7} tbody tr.sel:hover{background:#e0e9f4}
 h2.pt{margin:0 0 14px;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h3.st{margin:26px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
 h3.st small,h2.pt small{font-weight:400;font-size:12.5px;color:var(--faint)}
@@ -118,6 +130,8 @@ a.lnk{color:var(--navy2);text-decoration:none;font-weight:600} a.lnk:hover{text-
 #login button{width:100%;height:40px;margin-top:20px;border:0;border-radius:7px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 #login .err{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
 body.locked header,body.locked main{display:none}
+@media(max-width:1100px){.split{grid-template-columns:1fr}.pv{position:static;max-height:none}}
+@media(max-width:760px){header{position:static;width:auto}main{margin-left:0}nav{flex-direction:row;flex-wrap:wrap}}
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.info{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -147,12 +161,13 @@ body.locked header,body.locked main{display:none}
 <header>
   <div class="top">
     <h1>심판 관리 시스템</h1><span class="org">대한장애인사격연맹</span>
-    <span class="who"><span id="who"></span><button id="pwbtn">비밀번호 변경</button><button id="logout">로그아웃</button></span>
-  </div>
-  <nav id="nav">
+    <span style="height:14px"></span>
+    <nav id="nav" style="order:0;padding:0;margin:0 -8px">
     <a href="#home">첫 화면</a><a href="#list">심판 명단</a><a href="#domestic">국내 자격</a><a href="#intl">국제 자격</a>
     <a href="#issue">자격증 발급</a><a href="#acts">활동 실적</a><a href="#certs">증명서 발급</a><a href="#export">명단 출력</a>
-  </nav>
+    </nav>
+    <span class="who"><span id="who"></span><button id="pwbtn">비밀번호 변경</button><button id="logout">로그아웃</button></span>
+  </div>
 </header>
 <main id="view"></main>
 
@@ -212,11 +227,28 @@ function personRow(p){
 function tableHTML(cols, rows, opt){
   opt = opt || {};
   if (!rows.length) return `<div class="empty">${opt.empty||'자료가 없습니다.'}</div>`;
-  return `<table><thead><tr>${cols.map(c=>`<th class="${c.cls||''}">${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${opt.go?` class="go" data-go="${esc(opt.go(r))}"`:''}>${cols.map(c=>`<td class="${c.cls||''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="srt"><thead><tr>${cols.map(c=>`<th class="${c.cls||''}"${c.h?' data-s title="누르면 정렬"':''}>${c.h}${c.h?'<span class="ar"></span>':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${opt.go?` class="go" data-go="${esc(opt.go(r))}"`:''}>${cols.map(c=>`<td class="${c.cls||''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 view.addEventListener('click', e => {
   if (e.target.closest('button,a,input,select,label')) return;
   const tr = e.target.closest('tr[data-go]'); if (tr) location.hash = tr.dataset.go;
+});
+document.addEventListener('click', e => {
+  const th = e.target.closest('table.srt th[data-s]'); if (!th) return;
+  const table = th.closest('table'), tb = table.tBodies[0], idx = [...th.parentNode.children].indexOf(th);
+  const dir = th.dataset.dir === '1' ? -1 : 1;
+  table.querySelectorAll('th[data-s]').forEach(h => { delete h.dataset.dir; h.querySelector('.ar').textContent = ''; });
+  th.dataset.dir = String(dir); th.querySelector('.ar').textContent = dir > 0 ? '▲' : '▼';
+  const val = tr => (tr.children[idx] ? tr.children[idx].textContent : '').trim();
+  const rows = [...tb.rows].map((tr,i) => ({tr, i, v:val(tr)}));
+  const isNum = rows.every(r => !r.v || r.v === '—' || /^-?[\d,]+(\.\d+)?$/.test(r.v));
+  rows.sort((a,b) => {
+    const ea = !a.v || a.v === '—', eb = !b.v || b.v === '—';
+    if (ea || eb) return ea === eb ? a.i - b.i : ea ? 1 : -1;
+    const c = isNum ? parseFloat(a.v.replace(/,/g,'')) - parseFloat(b.v.replace(/,/g,'')) : a.v.localeCompare(b.v, 'ko', {numeric:true});
+    return c * dir || a.i - b.i;
+  });
+  rows.forEach(r => tb.appendChild(r.tr));
 });
 function closeDlg(){ $('dlg').hidden = true; $('dlgf').innerHTML = ''; $('dlgf').style.width = ''; }
 // 입력 창: fields = [{k,label,type,options,req,list}]
@@ -307,7 +339,7 @@ VIEWS.home = function(){
 };
 
 /* ───────── 심판 명단 ───────── */
-const LS = {q:'', type:'', status:'', year:'', intl:'', sortK:'expires', sortDir:1};
+const LS = {q:'', type:'', status:'', year:'', intl:'', sortK:'expires', sortDir:1, sel:null};
 const clearLS = () => Object.assign(LS, {q:'',type:'',status:'',year:'',intl:''});
 VIEWS.list = function(arg){
   if (arg === 'warn' || arg === 'bad') { clearLS(); LS.status = arg; history.replaceState(null,'','#list'); }
@@ -324,6 +356,7 @@ VIEWS.list = function(arg){
   const opt = (v,l,cur) => `<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
   view.innerHTML = `
   <div class="tiles">${tiles.map((t,i)=>`<button class="tile ${t.cls||''}" data-i="${i}"><div class="k">${t.k}</div><div class="v">${t.v}<small>명</small></div><div class="n">${t.n}</div></button>`).join('')}</div>
+  <div class="split"><div>
   <div class="bar">
     <input type="search" id="q" placeholder="이름·자격번호 검색" value="${esc(LS.q)}">
     <select id="fType">${opt('','자격 종류 전체',LS.type)}${types.map(t=>opt(t,t,LS.type)).join('')}</select>
@@ -337,7 +370,8 @@ VIEWS.list = function(arg){
     <tr><th rowspan="2" data-k="name">이름<span class="ar"></span></th><th rowspan="2" data-k="birth" class="num">생년월일<span class="ar"></span></th><th colspan="6" class="grp">국내 자격</th><th colspan="2" class="grp">국제 자격</th></tr>
     <tr><th data-k="type" class="l">종류<span class="ar"></span></th><th data-k="no" class="num">자격번호<span class="ar"></span></th><th data-k="issued" class="num">취득(발급)일<span class="ar"></span></th><th data-k="course">근거 강습회<span class="ar"></span></th><th data-k="expires" class="num">만료일<span class="ar"></span></th><th data-k="status">상태<span class="ar"></span></th><th data-k="grade" class="l">등급<span class="ar"></span></th><th>활동</th></tr>
   </thead><tbody id="tb"></tbody></table><div class="empty" id="empty" hidden>조건에 맞는 심판이 없습니다.</div></div>
-  <div class="foot"><span id="count"></span><span>이름을 누르면 개인 카드가 열립니다.</span></div>`;
+  <div class="foot"><span id="count"></span><span>줄을 누르면 오른쪽에 미리보기가 뜨고, 두 번 누르면 개인 카드가 열립니다. (↑↓ 키로 이동)</span></div>
+  </div><aside class="pv" id="pv"></aside></div>`;
   const filtered = () => rows.filter(r =>
     (!LS.q || r.name.toLowerCase().includes(LS.q.toLowerCase()) || r.no.toLowerCase().includes(LS.q.toLowerCase())) &&
     (!LS.type || r.type===LS.type) && (!LS.status || r.status===LS.status) && (!LS.year || r.expires.startsWith(LS.year)) &&
@@ -350,16 +384,41 @@ VIEWS.list = function(arg){
   });
   function draw(){
     const list = filtered();
-    $('tb').innerHTML = list.map(r=>`<tr class="go" data-go="person/${r.id}">
+    CUR = list; if (!list.some(r=>r.id===LS.sel)) LS.sel = list.length ? list[0].id : null;
+    $('tb').innerHTML = list.map(r=>`<tr class="go${r.id===LS.sel?' sel':''}" data-pid="${r.id}">
       <td class="nm">${esc(r.name)}</td><td class="num ${r.birth?'':'dim'}">${esc(r.birth||'미입력')}</td>
       <td class="l ${r.type?'':'dim'}">${esc(r.type||'—')}</td><td class="num">${esc(r.no)}</td><td class="num">${esc(r.issued)}</td><td>${esc(r.course)}</td>
       <td class="num">${esc(r.expires)}</td><td>${chip(r.st)}</td>
       <td class="l">${r.grade?`<span class="gr">${esc(r.grade)}</span>`:'<span class="dim">—</span>'}</td><td class="${r.intlActive?'':'dim'}">${r.hasIntl?(r.intlActive?'활동중':'—'):''}</td></tr>`).join('');
-    $('empty').hidden = list.length>0;
+    $('empty').hidden = list.length>0; preview();
     $('count').textContent = `${list.length}명 표시 / 전체 ${rows.length}명 · 기준일 ${TODAY()}`;
     view.querySelectorAll('th[data-k]').forEach(th=>{ th.querySelector('.ar').textContent = th.dataset.k===LS.sortK ? (LS.sortDir>0?'▲':'▼') : ''; });
     view.querySelectorAll('.tile').forEach((b,i)=>{ const s = tiles[i].set, ks = Object.keys(s); b.classList.toggle('on', ks.length>0 && ks.every(k=>LS[k]===s[k])); });
   }
+  let CUR = [];
+  function preview(){
+    const pv = $('pv'); if (!pv) return;
+    const i = CUR.findIndex(r=>r.id===LS.sel), r = CUR[i], p = r && P[r.id];
+    if (!p) { pv.innerHTML = '<div class="empty">심판을 고르면 여기에 요약이 보입니다.</div>'; return; }
+    const dom = domOf(p.id), intl = intlOf(p.id), acts = actsOf(p.id);
+    pv.innerHTML = `<div class="ph" id="pvph">${p.photo_path?'':'사진 없음'}</div>
+      <h3>${esc(p.name)}</h3><div class="en">${esc(p.name_en||'')}</div>
+      <dl><dt>생년월일</dt><dd>${esc(p.birth||'—')}</dd><dt>소속 시도</dt><dd>${esc(p.region||'—')}</dd><dt>연락처</dt><dd>${esc(p.phone||'—')}</dd><dt>이메일</dt><dd>${esc(p.email||'—')}</dd></dl>
+      <h4>국내 자격</h4>${dom.length ? dom.map(l=>`<dl><dt>${esc(l.type)}</dt><dd><b>${esc(l.license_no)}</b> ${chip(licState(l))}</dd><dt>취득</dt><dd>${esc(l.acquired_on||l.issued_on||'—')}</dd><dt>만료</dt><dd>${esc(l.expires_on||'—')}</dd></dl>`).join('') : '<div class="dim">없음</div>'}
+      <h4>국제 자격</h4>${intl.length ? intl.map(l=>`<div class="act">${esc([l.body,l.kind].filter(Boolean).join(' '))} <span class="gr">${esc(l.grade||'—')}</span> ${intlActive(p.id)?'<span class="chip c-ok">활동중</span>':''}</div>`).join('') : '<div class="dim">없음</div>'}
+      <h4>활동 실적 <span class="dim" style="font-weight:400">${acts.length}건</span></h4>${acts.length ? acts.slice(0,4).map(a=>`<div class="act"><span class="dim">${esc((a.start_date||'').slice(0,4)||'—')}</span> ${esc(a.event_name||'')} ${a.role?`<span class="dim">· ${esc(a.role)}</span>`:''}</div>`).join('') + (acts.length>4?`<div class="act dim">외 ${acts.length-4}건</div>`:'') : '<div class="dim">없음</div>'}
+      <div class="navi"><button class="btn sm" id="pvprev"${i<=0?' disabled':''}>▲ 이전</button><button class="btn sm" id="pvnext"${i>=CUR.length-1?' disabled':''}>다음 ▼</button></div>
+      <div class="navi">${dom.length?'<button class="btn sm" id="pvcard">자격증 파일</button>':''}<a class="btn sm pri" href="#person/${p.id}">개인 카드 열기</a></div>
+      <div class="dim" style="text-align:center;font-size:12px;margin-top:8px">${i+1} / ${CUR.length}</div>`;
+    const sid = p.id; photoImg(p).then(img => { const el = $('pvph'); if (img && el && LS.sel===sid) { el.style.backgroundImage = `url("${img.src}")`; el.style.borderStyle = 'solid'; el.textContent = ''; } });
+    $('pvprev').onclick = () => move(-1); $('pvnext').onclick = () => move(1);
+    if ($('pvcard')) $('pvcard').onclick = () => showCards(dom);
+  }
+  function select(id){ LS.sel = id; $('tb').querySelectorAll('tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.pid===String(id))); preview(); }
+  function move(d){ const i = CUR.findIndex(r=>r.id===LS.sel), n = CUR[i+d]; if (!n) return; select(n.id); const tr = $('tb').querySelector('tr.sel'); if (tr) tr.scrollIntoView({block:'nearest'}); }
+  $('tb').addEventListener('click', e => { const tr = e.target.closest('tr[data-pid]'); if (tr) select(CUR.find(r=>String(r.id)===tr.dataset.pid).id); });
+  $('tb').addEventListener('dblclick', e => { const tr = e.target.closest('tr[data-pid]'); if (tr) location.hash = 'person/'+tr.dataset.pid; });
+  document.onkeydown = e => { if (!$('pv') || !$('dlg').hidden || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key==='ArrowDown') { e.preventDefault(); move(1); } else if (e.key==='ArrowUp') { e.preventDefault(); move(-1); } else if (e.key==='Enter' && LS.sel) location.hash = 'person/'+LS.sel; };
   const bind = (id,k) => $(id).addEventListener('input', e => { LS[k] = e.target.value; draw(); });
   bind('q','q'); bind('fType','type'); bind('fStatus','status'); bind('fYear','year'); bind('fIntl','intl');
   view.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{ if (LS.sortK===th.dataset.k) LS.sortDir=-LS.sortDir; else { LS.sortK=th.dataset.k; LS.sortDir=1; } draw(); }));

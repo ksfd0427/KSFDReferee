@@ -28,6 +28,16 @@ header{background:var(--navy);color:#fff}
 #login input{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit}
 #login button{width:100%;height:40px;margin-top:20px;border:0;border-radius:7px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
 #login .err{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
+#pwdlg{position:fixed;inset:0;background:rgba(15,25,40,.55);display:flex;align-items:center;justify-content:center;z-index:20}
+#pwdlg[hidden]{display:none}
+#pwdlg form{background:#fff;border-radius:12px;padding:26px 28px 22px;width:360px;max-width:calc(100vw - 32px)}
+#pwdlg h2{margin:0 0 4px;font-size:17px;color:var(--navy)}
+#pwdlg p{margin:0 0 10px;font-size:12.5px;color:var(--sub)}
+#pwdlg label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 4px}
+#pwdlg input{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit}
+#pwdlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+#pwdlg .msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
+#pwdlg .msg.ok{color:var(--ok)}
 body.locked header,body.locked main{display:none}
 nav{max-width:1320px;margin:0 auto;padding:10px 24px 0;display:flex;gap:2px;flex-wrap:wrap}
 nav a{padding:9px 14px;font-size:13.5px;color:rgba(255,255,255,.62);border-radius:6px 6px 0 0;text-decoration:none;cursor:default}
@@ -83,9 +93,20 @@ td.dim{color:var(--faint)}
     <div class="err" id="lerr"></div>
   </form>
 </div>
+<div id="pwdlg" hidden>
+  <form id="pwf" autocomplete="off">
+    <h2>비밀번호 변경</h2>
+    <p>지금 로그인한 계정의 비밀번호를 바꿉니다.</p>
+    <label for="pw0">현재 비밀번호</label><input id="pw0" type="password" autocomplete="current-password">
+    <label for="pw1">새 비밀번호 (8자 이상)</label><input id="pw1" type="password" autocomplete="new-password">
+    <label for="pw2">새 비밀번호 확인</label><input id="pw2" type="password" autocomplete="new-password">
+    <div class="msg" id="pwmsg"></div>
+    <div class="row"><button type="button" class="btn" id="pwcancel">닫기</button><button type="submit" class="btn pri" id="pwsave">변경</button></div>
+  </form>
+</div>
 <header>
   <div class="top">
-    <h1>심판 관리 시스템</h1><span class="org">대한장애인사격연맹</span><span class="who"><span id="who"></span><button id="logout">로그아웃</button></span>
+    <h1>심판 관리 시스템</h1><span class="org">대한장애인사격연맹</span><span class="who"><span id="who"></span><button id="pwbtn">비밀번호 변경</button><button id="logout">로그아웃</button></span>
   </div>
   <nav>
     <a>첫 화면<small>준비 중</small></a>
@@ -267,9 +288,35 @@ window.startApp=(function(){
     try { await loadData(); }
     catch(e){ $("lerr").style.color = ""; $("lerr").textContent = "자료를 불러오지 못했습니다: " + (e.message||e); return; }
     $("login").remove(); document.body.classList.remove("locked");
-    $("who").textContent = (user.email||"").replace(ID_DOMAIN,"") + " 님";
+    curEmail = user.email || "";
+    $("who").textContent = curEmail.replace(ID_DOMAIN,"") + " 님";
     window.startApp();
   }
+  // 비밀번호 변경: 현재 비밀번호를 다시 확인한 뒤 새 비밀번호로 바꾼다.
+  let curEmail = "";
+  const pwMsg = (t, ok) => { $("pwmsg").textContent = t; $("pwmsg").classList.toggle("ok", !!ok); };
+  const pwClose = () => { $("pwdlg").hidden = true; ["pw0","pw1","pw2"].forEach(i => $(i).value = ""); pwMsg(""); };
+  $("pwbtn").addEventListener("click", () => { $("pwdlg").hidden = false; $("pw0").focus(); });
+  $("pwcancel").addEventListener("click", pwClose);
+  $("pwdlg").addEventListener("mousedown", e => { if (e.target === $("pwdlg")) pwClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pwdlg").hidden) pwClose(); });
+  $("pwf").addEventListener("submit", async e => {
+    e.preventDefault();
+    const p0 = $("pw0").value, p1 = $("pw1").value, p2 = $("pw2").value;
+    if (!p0 || !p1 || !p2) return pwMsg("세 칸을 모두 입력해 주세요.");
+    if (p1.length < 8) return pwMsg("새 비밀번호는 8자 이상이어야 합니다.");
+    if (p1 !== p2) return pwMsg("새 비밀번호와 확인이 서로 다릅니다.");
+    if (p1 === p0) return pwMsg("새 비밀번호가 현재 비밀번호와 같습니다.");
+    $("pwsave").disabled = true; pwMsg("");
+    try {
+      const chk = await sb.auth.signInWithPassword({ email: curEmail, password: p0 });
+      if (chk.error) return pwMsg("현재 비밀번호가 맞지 않습니다.");
+      const upd = await sb.auth.updateUser({ password: p1 });
+      if (upd.error) return pwMsg("변경하지 못했습니다: " + upd.error.message);
+      ["pw0","pw1","pw2"].forEach(i => $(i).value = "");
+      pwMsg("비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.", true);
+    } finally { $("pwsave").disabled = false; }
+  });
   $("logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
   window.addEventListener("DOMContentLoaded", async () => {
     const { data:{ session } } = await sb.auth.getSession();

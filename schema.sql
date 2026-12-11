@@ -216,3 +216,8 @@ grant execute on function next_doc_no(integer) to authenticated;
 -- 추가 항목 (2026-12-11)
 alter table intl_licenses add column if not exists disciplines text;
 alter table issuances add column if not exists payload jsonb;
+
+-- 사진 저장소 (비공개, 로그인한 계정만)
+insert into storage.buckets (id, name, public) values ('photos','photos', false) on conflict (id) do nothing;
+drop policy if exists staff_photos on storage.objects;
+create policy staff_photos on storage.objects for all to authenticated using (bucket_id = 'photos') with check (bucket_id = 'photos');

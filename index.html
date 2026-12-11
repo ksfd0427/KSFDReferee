@@ -421,7 +421,10 @@ VIEWS.person = function(id){
   view.innerHTML = `
   <h2 class="pt"><a class="btn sm" href="#list">← 명단</a>${esc(p.name)} <small>${esc(p.birth||'')}</small><span class="sp"></span>
     <button class="btn" data-a="cert1">자격 확인서</button><button class="btn" data-a="cert2">활동 실적 증명서</button><button class="btn pri" data-a="edit">기본 정보 수정</button></h2>
-  <div class="card"><div class="info">${info.map(([k,v])=>`<div><span>${k}</span><b class="${v?'':'dim'}">${esc(v||'—')}</b></div>`).join('')}</div></div>
+  <div class="card" style="display:flex;gap:20px;align-items:flex-start">
+    <div style="flex:none;width:118px;text-align:center"><div id="pphoto" style="width:118px;height:155px;border:1px dashed var(--line);border-radius:8px;background:#fafbfc center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12.5px">${p.photo_path?'':'사진 없음'}</div>
+      <button class="btn sm" data-a="photo" style="margin-top:8px">사진 올리기</button><input type="file" id="pfile" accept="image/*" hidden></div>
+    <div class="info" style="flex:1">${info.map(([k,v])=>`<div><span>${k}</span><b class="${v?'':'dim'}">${esc(v||'—')}</b></div>`).join('')}</div></div>
   <h3 class="st">자격 이력 <small>취득 → 갱신 → 만료 예정</small></h3>
   <div class="card">${tl.length ? `<ul class="tl">${tl.map(e=>`<li><span class="d">${esc(e.d||'날짜 없음')}</span><span><span class="chip ${e.fut?'c-warn':e.k.includes('만료')?'c-bad':'c-ok'}">${e.k}</span></span><span>${esc(e.t)}</span></li>`).join('')}</ul>` : '<div class="dim">자격 기록에 날짜가 없습니다.</div>'}</div>
   <h3 class="st">국내 자격<span class="sp"></span><button class="btn sm" data-a="adddom">추가</button></h3>
@@ -447,11 +450,27 @@ VIEWS.person = function(id){
     <div><h3 class="st">발급 내역</h3>
       <div class="wrap solo">${tableHTML([{h:'발급일',cls:'num',f:r=>esc(r.issued_on)},{h:'종류',f:r=>esc(r.kind)+(r.mode?` <span class="dim">(${esc(r.mode)})</span>`:'')},{h:'번호',cls:'num',f:r=>esc(r.doc_no)},{h:'용도',f:r=>esc(r.purpose||'')}], iss, {empty:'발급 내역이 없습니다.'})}</div></div>
   </div>`;
+  photoImg(p).then(img => { const el = $('pphoto'); if (img && el) { el.style.backgroundImage = `url("${img.src}")`; el.style.borderStyle = 'solid'; el.textContent = ''; } });
+  $('pfile').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const im = new Image(); await new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('그림 파일을 열 수 없습니다.')); im.src = URL.createObjectURL(file); });
+      const r = Math.min(1, 900/Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth*r); cv.height = Math.round(im.naturalHeight*r);
+      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', .88)), path = `${id}_${Date.now()}.jpg`;
+      const up = await sb.storage.from('photos').upload(path, blob, {contentType:'image/jpeg', upsert:true});
+      if (up.error) throw up.error;
+      const oldPath = p.photo_path;
+      await q(sb.from('people').update({photo_path:path}).eq('id', id));
+      if (oldPath) sb.storage.from('photos').remove([oldPath]);
+      await refresh(); toast('사진을 올렸습니다.');
+    } catch(err) { toast('사진을 올리지 못했습니다: ' + (err.message||err)); }
+  };
   const find = (arr, i) => arr.find(x=>String(x.id)===String(i));
   view.onclick = e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     const a = b.dataset.a, i = b.dataset.id;
-    if (a==='edit') editPerson(p); else if (a==='adddom') editDom(null,id); else if (a==='editdom') editDom(find(dom,i),id);
+    if (a==='photo') $('pfile').click(); else if (a==='edit') editPerson(p); else if (a==='adddom') editDom(null,id); else if (a==='editdom') editDom(find(dom,i),id);
     else if (a==='addintl') editIntl(null,id); else if (a==='editintl') editIntl(find(intl,i),id);
     else if (a==='addact') editAct(null,id); else if (a==='editact') editAct(find(acts,i),id);
     else if (a==='addsize') editSize(null,id); else if (a==='editsize') editSize(find(sizes,i),id);
@@ -499,34 +518,76 @@ VIEWS.intl = function(){
 
 /* ───────── 자격증 발급 (신규·갱신) ───────── */
 const ISS = {sel:new Set(), type:'라이플', q:'', only:'', course:''};
-function drawCard(cv, l){
-  const p = P[l.person_id] || {name:''}, W = 1012, H = 638, x = cv.getContext('2d'); cv.width = W; cv.height = H;
-  const F = '"Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif';
-  x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
-  x.fillStyle = '#16324f'; x.fillRect(0,0,W,150);
-  x.fillStyle = '#c98a1a'; x.fillRect(0,150,W,8);
-  x.fillStyle = '#fff'; x.textBaseline = 'middle';
-  x.font = `700 50px ${F}`; x.fillText('장애인사격 심판 자격증', 48, 62);
-  x.font = `400 23px ${F}`; x.globalAlpha = .85; x.fillText('Para Shooting Referee License · ' + ORG_EN, 50, 114); x.globalAlpha = 1;
-  x.strokeStyle = '#c5ccd6'; x.lineWidth = 2; x.setLineDash([8,6]); x.strokeRect(54, 196, 210, 270); x.setLineDash([]);   // 사진 자리
-  x.fillStyle = '#9aa3af'; x.font = `400 22px ${F}`; x.textAlign = 'center'; x.fillText('사진', 159, 331); x.textAlign = 'left';
-  const rows = [['성명', p.name + (p.name_en ? '  ' + p.name_en : '')], ['생년월일', p.birth || ''], ['자격 종류', '장애인사격심판 ' + l.type], ['자격번호', l.license_no], ['발급일', l.issued_on || ''], ['유효기간', (l.expires_on || '') + ' 까지']];
-  rows.forEach((r,i) => { const y = 214 + i*46; x.fillStyle = '#5b6675'; x.font = `400 24px ${F}`; x.fillText(r[0], 310, y); x.fillStyle = '#1b2430'; x.font = `${i===0||i===3?700:500} ${i===0?34:28}px ${F}`; x.fillText(r[1], 450, y); });
-  x.fillStyle = '#eef2f6'; x.fillRect(0, H-122, W, 122);
-  x.fillStyle = '#1b2430'; x.font = `400 22px ${F}`; x.fillText('위 사람은 본 연맹의 심판 자격을 취득하였음을 증명합니다.', 54, H-86);
-  x.font = `700 34px ${F}`; x.textAlign = 'right'; x.fillText(ORG + '회장', W-54, H-42); x.textAlign = 'left';
-  x.fillStyle = '#8b95a3'; x.font = `400 18px ${F}`; x.fillText('확인번호 ' + l.license_no + '-' + String(l.id||'').replace(/-/g,'').slice(0,6).toUpperCase(), 54, H-36);
+// 사진: 비공개 저장소에서 잠깐 쓸 수 있는 주소를 받아 불러온다
+const photoCache = {};
+async function photoImg(p){
+  if (!p || !p.photo_path) return null;
+  if (photoCache[p.photo_path]) return photoCache[p.photo_path];
+  try {
+    const { data } = await sb.storage.from('photos').createSignedUrl(p.photo_path, 3600);
+    if (!data || !data.signedUrl) return null;
+    const img = new Image(); img.crossOrigin = 'anonymous';
+    await new Promise(r => { img.onload = r; img.onerror = r; img.src = data.signedUrl; });
+    return img.naturalWidth ? (photoCache[p.photo_path] = img) : null;
+  } catch(e) { return null; }
+}
+const CARD_F = '"Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif';
+const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const cardDate = d => { if (!d) return ''; const [y,m,dd] = d.split('-').map(Number); return `${y}년 ${m}월/${MON[m-1]} ${dd}일`; };
+// 자격증 앞면 (기존 자격증 도안의 배치를 따른다. 1063×685)
+function drawCard(cv, l, img){
+  const p = P[l.person_id] || {name:''}, W = 1063, H = 685, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const bg = x.createLinearGradient(0,210,W,H); bg.addColorStop(0,'#eaf2fb'); bg.addColorStop(.55,'#f6f9ee'); bg.addColorStop(1,'#e7f3d6');
+  x.fillStyle = bg; x.fillRect(0,0,W,H);
+  const hd = x.createLinearGradient(0,0,W,210); hd.addColorStop(0,'#2b2f6b'); hd.addColorStop(.6,'#2c3a78'); hd.addColorStop(1,'#1b8fb4');
+  x.fillStyle = hd; x.fillRect(0,0,W,210);
+  x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillStyle = '#fff';
+  x.font = `800 86px ${CARD_F}`; x.fillText(`장애인사격심판${l.type}자격`, W/2, 122, W-90);
+  x.font = `600 25px ${CARD_F}`; x.fillText("(Jury's License for Shooting Para Sport in Korea)", W/2, 183);
+  x.textAlign = 'left';
+  // 사진
+  const px = 65, py = 270, pw = 262, ph = 345;
+  if (img) { const r = Math.max(pw/img.naturalWidth, ph/img.naturalHeight), sw = pw/r, sh = ph/r; x.drawImage(img, (img.naturalWidth-sw)/2, (img.naturalHeight-sh)/2, sw, sh, px, py, pw, ph); }
+  else { x.fillStyle = '#fff'; x.fillRect(px,py,pw,ph); x.strokeStyle = '#b9c2cd'; x.lineWidth = 2; x.setLineDash([8,6]); x.strokeRect(px,py,pw,ph); x.setLineDash([]); x.fillStyle = '#9aa3af'; x.font = `400 24px ${CARD_F}`; x.textAlign = 'center'; x.fillText('사진', px+pw/2, py+ph/2); x.textAlign = 'left'; }
+  const cls = l.type === '산탄총' ? '산탄총 (Shotgun)' : l.type === '라이플' ? '라이플 (Rifle)' : l.type;
+  const cells = [['자격구분/Class', cls, 357, 245], ['자격번호/Licence No.', l.license_no, 670, 245], ['이름/Name', p.name + (p.name_en ? ` (${p.name_en})` : ''), 357, 335], ['생년월일/Date of birth', cardDate(p.birth), 670, 335], ['발급일자/Date of issue', cardDate(l.issued_on), 357, 422], ['만료일자/Date of expiry', cardDate(l.expires_on), 670, 422]];
+  cells.forEach(c => { x.fillStyle = '#5458a6'; x.font = `500 23px ${CARD_F}`; x.fillText(c[0], c[2], c[3]); x.fillStyle = '#111'; x.font = `500 27px ${CARD_F}`; x.fillText(c[1], c[2], c[3]+34, 300); });
+  x.textAlign = 'center'; x.fillStyle = '#111';
+  x.font = `500 19px ${CARD_F}`; x.fillText('상기 자격을 취득하였음을 증명함', 652, 520);
+  x.font = `800 29px ${CARD_F}`; x.fillText('대 한 장 애 인 사 격 연 맹 회 장', 648, 603);
+  x.textAlign = 'left';
+}
+// 자격증 뒷면
+function drawCardBack(cv){
+  const W = 1063, H = 685, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  x.fillStyle = '#fff'; x.fillRect(0,0,W,H); x.textBaseline = 'middle'; x.fillStyle = '#111';
+  x.textAlign = 'center'; x.font = `500 28px "Batang","바탕",${CARD_F}`;
+  x.fillText('년   월   일', 200, 112); x.fillText('기재사항 변경', 528, 112); x.fillText('확인 인', 862, 112);
+  x.strokeStyle = '#222'; x.lineWidth = 3; x.setLineDash([3,8]);
+  [146,196,246,296].forEach(y => { x.beginPath(); x.moveTo(84,y); x.lineTo(982,y); x.stroke(); });
+  [316,742].forEach(v => { x.beginPath(); x.moveTo(v,98); x.lineTo(v,296); x.stroke(); });
+  x.setLineDash([]); x.textAlign = 'left'; x.font = `400 22px ${CARD_F}`;
+  ['- 본 자격증의 유효기간은 연맹 주최 심판강습회 보수교육을 통해 최대 5년 연장될 수 있습니다.',
+   '- 본 연맹이 주최, 주관하는 장애인사격 대회에서 심판으로 참가하기 위해선 반드시 본 자격증을',
+   '  취득 및 소지하고 있어야 합니다.',
+   '- 본 자격증의 갱신 및 시험 응시 등에 관련한 정보는 하단의 전화번호 혹은 홈페이지, 이메일 등을',
+   '  통하여 대한장애인사격연맹으로 문의해주시길 바랍니다.  (※ 이메일 주소: ksfd@hanmail.net)'].forEach((t,i) => x.fillText(t, 74, 350 + [0,56,90,146,180][i]));
+  x.font = `800 26px ${CARD_F}`; x.fillText('대한장애인사격연맹', 74, 604);
+  x.font = `500 25px ${CARD_F}`; x.fillText('http://ksfd.kosad.kr', 330, 604); x.textAlign = 'right'; x.fillText('☎ 062-710-5391', 994, 604); x.textAlign = 'left';
 }
 function showCards(list){
   const f = $('dlgf');
-  f.innerHTML = `<h2>자격증 파일 <small style="font-weight:400;font-size:12.5px;color:var(--faint)">${list.length}건</small></h2><div class="cards" id="cds"></div><div class="row"><button type="button" class="btn" id="cdx">닫기</button><button type="button" class="btn" id="cdp">인쇄 / PDF로 저장</button><button type="button" class="btn pri" id="cdall">그림 파일 모두 내려받기</button></div>`;
-  f.style.width = '760px'; $('dlg').hidden = false; f.onsubmit = e => e.preventDefault();
-  const save = (cv, l) => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `심판자격증_${l.license_no}_${pname(l.person_id)}.png`; a.click(); };
-  const cvs = list.map(l => { const fig = document.createElement('figure'), cv = document.createElement('canvas'); drawCard(cv, l); fig.appendChild(cv);
-    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${esc(pname(l.person_id))}</b><span class="dim">${esc(l.license_no)}</span><span class="sp"></span>`;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = '내려받기'; b.onclick = () => save(cv, l); cap.appendChild(b); fig.appendChild(cap); $('cds').appendChild(fig); return [cv, l]; });
-  $('cdall').onclick = () => cvs.forEach(([cv,l],i) => setTimeout(()=>save(cv,l), i*250));
-  $('cdp').onclick = () => printHTML('심판 자격증', `<style>@page{size:A4;margin:12mm}body{margin:0}img{width:85.6mm;height:54mm;margin:3mm;border:.2mm solid #ccc}</style>` + cvs.map(([cv])=>`<img src="${cv.toDataURL('image/png')}">`).join(''));
+  f.innerHTML = `<h2>자격증 파일 <small style="font-weight:400;font-size:12.5px;color:var(--faint)">${list.length}건 · 앞면과 뒷면</small></h2><div class="cards" id="cds"></div><div class="row"><button type="button" class="btn" id="cdx">닫기</button><button type="button" class="btn" id="cdp">인쇄 / PDF로 저장</button><button type="button" class="btn pri" id="cdall">그림 파일 모두 내려받기</button></div>`;
+  f.style.width = '780px'; $('dlg').hidden = false; f.onsubmit = e => e.preventDefault();
+  const dl = (cv, name) => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = name; a.click(); };
+  const save = (c) => { const base = `심판자격증_${c.l.license_no}_${pname(c.l.person_id)}`; dl(c.front, base+'_앞면.png'); setTimeout(()=>dl(c.back, base+'_뒷면.png'), 200); };
+  const cs = list.map(l => { const fig = document.createElement('figure'), front = document.createElement('canvas'), back = document.createElement('canvas');
+    drawCard(front, l, null); drawCardBack(back); back.style.marginTop = '6px'; fig.appendChild(front); fig.appendChild(back);
+    photoImg(P[l.person_id]).then(img => { if (img) drawCard(front, l, img); });
+    const c = {l, front, back}, cap = document.createElement('figcaption'); cap.innerHTML = `<b>${esc(pname(l.person_id))}</b><span class="dim">${esc(l.license_no)}</span><span class="sp"></span>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = '내려받기'; b.onclick = () => save(c); cap.appendChild(b); fig.appendChild(cap); $('cds').appendChild(fig); return c; });
+  $('cdall').onclick = () => cs.forEach((c,i) => setTimeout(()=>save(c), i*500));
+  $('cdp').onclick = () => printHTML('심판 자격증', `<style>@page{size:A4;margin:12mm}body{margin:0}div{break-inside:avoid;margin-bottom:4mm}img{width:85.6mm;height:55.2mm;margin-right:3mm;border:.2mm solid #ccc}</style>` + cs.map(c=>`<div><img src="${c.front.toDataURL('image/png')}"><img src="${c.back.toDataURL('image/png')}"></div>`).join(''));
   $('cdx').onclick = closeDlg;
 }
 function printHTML(title, body){

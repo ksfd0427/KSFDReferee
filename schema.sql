@@ -221,3 +221,6 @@ alter table issuances add column if not exists payload jsonb;
 insert into storage.buckets (id, name, public) values ('photos','photos', false) on conflict (id) do nothing;
 drop policy if exists staff_photos on storage.objects;
 create policy staff_photos on storage.objects for all to authenticated using (bucket_id = 'photos') with check (bucket_id = 'photos');
+
+-- 자격증 그림 연결
+alter table domestic_licenses add column if not exists card_path text;

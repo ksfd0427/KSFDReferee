@@ -497,11 +497,13 @@ VIEWS.domestic = function(){
   <div class="wrap">${tableHTML([
     {h:'이름',cls:'nm',f:l=>`<a class="lnk" href="#person/${l.person_id}">${esc(l.pn)}</a>`},{h:'종류',f:l=>esc(l.type)},{h:'자격번호',cls:'num',f:l=>esc(l.license_no)},{h:'취득일',cls:'num',f:l=>esc(l.acquired_on||'')},
     {h:'근거 강습회',f:l=>esc(cname(l.course_id))},{h:'발급일',cls:'num',f:l=>esc(l.issued_on||'')},{h:'만료일',cls:'num',f:l=>esc(l.expires_on||'')},{h:'갱신',cls:'num',f:l=>{const n=D.ren.filter(r=>r.license_id===l.id).length;return n?n+'회':'';}},{h:'상태',f:l=>chip(l.s)},
-    {h:'',cls:'act',f:l=>`<button class="btn sm" data-id="${l.id}">수정</button>`}
+    {h:'자격증',f:l=>l.card_path?'<span class="chip c-ok">보관됨</span>':'<span class="dim">없음</span>'},
+    {h:'',cls:'act',f:l=>`<button class="btn sm" data-card="${l.id}">자격증 파일</button><button class="btn sm" data-id="${l.id}">수정</button>`}
   ], rows, {empty:'조건에 맞는 자격이 없습니다.'})}</div>`;
   $('dq').oninput = e => { st.q = e.target.value; keepFocus('dq', VIEWS.domestic); };
   $('ds').oninput = e => { st.s = e.target.value; VIEWS.domestic(); }; $('dy').oninput = e => { st.y = e.target.value; VIEWS.domestic(); };
-  view.onclick = e => { const b = e.target.closest('button[data-id]'); if (b) { const l = D.dom.find(x=>String(x.id)===b.dataset.id); editDom(l, l.person_id); } };
+  view.onclick = e => { const c = e.target.closest('button[data-card]'); if (c) return showCards([D.dom.find(x=>String(x.id)===c.dataset.card)]);
+    const b = e.target.closest('button[data-id]'); if (b) { const l = D.dom.find(x=>String(x.id)===b.dataset.id); editDom(l, l.person_id); } };
 };
 VIEWS.intl = function(){
   const rows = D.intl.map(l=>Object.assign({pn:pname(l.person_id)}, l)).sort((a,b)=>(a.grade||'Z').localeCompare(b.grade||'Z') || a.pn.localeCompare(b.pn,'ko'));
@@ -518,18 +520,25 @@ VIEWS.intl = function(){
 
 /* ───────── 자격증 발급 (신규·갱신) ───────── */
 const ISS = {sel:new Set(), type:'라이플', q:'', only:'', course:''};
-// 사진: 비공개 저장소에서 잠깐 쓸 수 있는 주소를 받아 불러온다
-const photoCache = {};
-async function photoImg(p){
-  if (!p || !p.photo_path) return null;
-  if (photoCache[p.photo_path]) return photoCache[p.photo_path];
+// 그림 불러오기: 비공개 저장소에서 잠깐 쓸 수 있는 주소를 받아 연다
+const imgCache = {};
+async function storedImg(path){
+  if (!path) return null;
+  if (imgCache[path]) return imgCache[path];
   try {
-    const { data } = await sb.storage.from('photos').createSignedUrl(p.photo_path, 3600);
+    const { data } = await sb.storage.from('photos').createSignedUrl(path, 3600);
     if (!data || !data.signedUrl) return null;
     const img = new Image(); img.crossOrigin = 'anonymous';
     await new Promise(r => { img.onload = r; img.onerror = r; img.src = data.signedUrl; });
-    return img.naturalWidth ? (photoCache[p.photo_path] = img) : null;
+    return img.naturalWidth ? (imgCache[path] = img) : null;
   } catch(e) { return null; }
+}
+const photoImg = p => storedImg(p && p.photo_path);
+// 자격증 도안 원본(연맹 실물 도안). 저장소의 template 폴더에 둔다.
+const TPL = {front:null, back:null, tried:false};
+async function ensureTpl(){
+  if (TPL.tried) return; TPL.tried = true;
+  [TPL.front, TPL.back] = await Promise.all([storedImg('template/card_front.png'), storedImg('template/card_back.png')]);
 }
 const CARD_F = '"Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif';
 const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -537,6 +546,16 @@ const cardDate = d => { if (!d) return ''; const [y,m,dd] = d.split('-').map(Num
 // 자격증 앞면 (기존 자격증 도안의 배치를 따른다. 1063×685)
 function drawCard(cv, l, img){
   const p = P[l.person_id] || {name:''}, W = 1063, H = 685, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const cls0 = l.type === '산탄총' ? '산탄총 (Shotgun)' : l.type === '라이플' ? '라이플 (Rifle)' : l.type;
+  if (TPL.front && l.type === '라이플') {            // 실물 도안 사용
+    x.drawImage(TPL.front, 0, 0, W, H);
+    const px = 65, py = 270, pw = 262, ph = 345;
+    if (img) { const r = Math.max(pw/img.naturalWidth, ph/img.naturalHeight), sw = pw/r, sh = ph/r; x.drawImage(img, (img.naturalWidth-sw)/2, (img.naturalHeight-sh)/2, sw, sh, px, py, pw, ph); }
+    else { x.strokeStyle = '#b9c2cd'; x.lineWidth = 2; x.setLineDash([8,6]); x.strokeRect(px+1,py+1,pw-2,ph-2); x.setLineDash([]); x.fillStyle = '#9aa3af'; x.font = `400 24px ${CARD_F}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('사진', px+pw/2, py+ph/2); }
+    x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillStyle = '#111'; x.font = `500 31px ${CARD_F}`;
+    [[cls0,357,279],[l.license_no,670,279],[p.name + (p.name_en ? ` (${p.name_en})` : ''),357,369],[cardDate(p.birth),670,369],[cardDate(l.issued_on),357,456],[cardDate(l.expires_on),670,456]].forEach(c => x.fillText(c[0], c[1], c[2], 305));
+    return;
+  }
   const bg = x.createLinearGradient(0,210,W,H); bg.addColorStop(0,'#eaf2fb'); bg.addColorStop(.55,'#f6f9ee'); bg.addColorStop(1,'#e7f3d6');
   x.fillStyle = bg; x.fillRect(0,0,W,H);
   const hd = x.createLinearGradient(0,0,W,210); hd.addColorStop(0,'#2b2f6b'); hd.addColorStop(.6,'#2c3a78'); hd.addColorStop(1,'#1b8fb4');
@@ -560,6 +579,7 @@ function drawCard(cv, l, img){
 // 자격증 뒷면
 function drawCardBack(cv){
   const W = 1063, H = 685, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  if (TPL.back) { x.drawImage(TPL.back, 0, 0, W, H); return; }
   x.fillStyle = '#fff'; x.fillRect(0,0,W,H); x.textBaseline = 'middle'; x.fillStyle = '#111';
   x.textAlign = 'center'; x.font = `500 28px "Batang","바탕",${CARD_F}`;
   x.fillText('년   월   일', 200, 112); x.fillText('기재사항 변경', 528, 112); x.fillText('확인 인', 862, 112);
@@ -575,17 +595,33 @@ function drawCardBack(cv){
   x.font = `800 26px ${CARD_F}`; x.fillText('대한장애인사격연맹', 74, 604);
   x.font = `500 25px ${CARD_F}`; x.fillText('http://ksfd.kosad.kr', 330, 604); x.textAlign = 'right'; x.fillText('☎ 062-710-5391', 994, 604); x.textAlign = 'left';
 }
-function showCards(list){
+// 만든 자격증 그림을 저장소에 보관하고 자격 기록에 연결한다
+async function saveCard(l, cv){
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png')), path = `cards/${l.license_no}_${Date.now()}.png`;
+  const up = await sb.storage.from('photos').upload(path, blob, {contentType:'image/png', upsert:true});
+  if (up.error) throw up.error;
+  await q(sb.from('domestic_licenses').update({card_path:path}).eq('id', l.id));
+  l.card_path = path; return path;
+}
+async function renderCard(cv, l){ await ensureTpl(); drawCard(cv, l, await photoImg(P[l.person_id])); }
+async function showCards(list){
   const f = $('dlgf');
   f.innerHTML = `<h2>자격증 파일 <small style="font-weight:400;font-size:12.5px;color:var(--faint)">${list.length}건 · 앞면과 뒷면</small></h2><div class="cards" id="cds"></div><div class="row"><button type="button" class="btn" id="cdx">닫기</button><button type="button" class="btn" id="cdp">인쇄 / PDF로 저장</button><button type="button" class="btn pri" id="cdall">그림 파일 모두 내려받기</button></div>`;
   f.style.width = '780px'; $('dlg').hidden = false; f.onsubmit = e => e.preventDefault();
   const dl = (cv, name) => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = name; a.click(); };
-  const save = (c) => { const base = `심판자격증_${c.l.license_no}_${pname(c.l.person_id)}`; dl(c.front, base+'_앞면.png'); setTimeout(()=>dl(c.back, base+'_뒷면.png'), 200); };
+  const save = c => { const base = `심판자격증_${c.l.license_no}_${pname(c.l.person_id)}`; dl(c.front, base+'_앞면.png'); setTimeout(()=>dl(c.back, base+'_뒷면.png'), 200); };
+  await ensureTpl();
   const cs = list.map(l => { const fig = document.createElement('figure'), front = document.createElement('canvas'), back = document.createElement('canvas');
-    drawCard(front, l, null); drawCardBack(back); back.style.marginTop = '6px'; fig.appendChild(front); fig.appendChild(back);
-    photoImg(P[l.person_id]).then(img => { if (img) drawCard(front, l, img); });
-    const c = {l, front, back}, cap = document.createElement('figcaption'); cap.innerHTML = `<b>${esc(pname(l.person_id))}</b><span class="dim">${esc(l.license_no)}</span><span class="sp"></span>`;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = '내려받기'; b.onclick = () => save(c); cap.appendChild(b); fig.appendChild(cap); $('cds').appendChild(fig); return c; });
+    front.width = 1063; front.height = 685; drawCardBack(back); back.style.marginTop = '6px'; fig.appendChild(front); fig.appendChild(back);
+    const c = {l, front, back}, cap = document.createElement('figcaption'), tag = document.createElement('span'); tag.className = 'dim'; tag.textContent = '불러오는 중…';
+    cap.innerHTML = `<b>${esc(pname(l.person_id))}</b><span class="dim">${esc(l.license_no)}</span>`; cap.appendChild(tag); cap.insertAdjacentHTML('beforeend','<span class="sp"></span>');
+    const mk = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = t; b.onclick = fn; cap.appendChild(b); return b; };
+    // 보관된 그림이 있으면 그것을, 없으면 지금 자료로 그려서 보여 준다
+    (async () => { const st = await storedImg(l.card_path);
+      if (st) { front.getContext('2d').drawImage(st, 0, 0, 1063, 685); tag.textContent = '· 보관된 자격증'; }
+      else { await renderCard(front, l); tag.textContent = '· 새로 그림 (보관 전)'; } })();
+    mk('새로 만들어 보관', async e => { e.target.disabled = true; try { await renderCard(front, l); await saveCard(l, front); tag.textContent = '· 새로 만들어 보관함'; toast('자격증 그림을 보관했습니다.'); } catch(err) { toast('보관하지 못했습니다: ' + (err.message||err)); } e.target.disabled = false; });
+    mk('내려받기', () => save(c)); fig.appendChild(cap); $('cds').appendChild(fig); return c; });
   $('cdall').onclick = () => cs.forEach((c,i) => setTimeout(()=>save(c), i*500));
   $('cdp').onclick = () => printHTML('심판 자격증', `<style>@page{size:A4;margin:12mm}body{margin:0}div{break-inside:avoid;margin-bottom:4mm}img{width:85.6mm;height:55.2mm;margin-right:3mm;border:.2mm solid #ccc}</style>` + cs.map(c=>`<div><img src="${c.front.toDataURL('image/png')}"><img src="${c.back.toDataURL('image/png')}"></div>`).join(''));
   $('cdx').onclick = closeDlg;
@@ -659,7 +695,9 @@ VIEWS.issue = function(){
       }
     } catch(e) { /* 오류는 알림으로 표시됨 */ }
     ISS.sel.clear(); await loadAll(); re();
-    if (done.length){ toast(`${done.length}명 발급했습니다.`); showCards(done.map(id=>D.dom.find(d=>d.id===id)).filter(Boolean)); }
+    const made = done.map(id=>D.dom.find(d=>d.id===id)).filter(Boolean);
+    for (const l of made) { try { const cv = document.createElement('canvas'); await renderCard(cv, l); await saveCard(l, cv); } catch(e) { toast('자격증 그림을 보관하지 못했습니다: ' + (e.message||e)); } }
+    if (made.length){ toast(`${made.length}명 발급했습니다.`); showCards(made); }
   };
 };
 

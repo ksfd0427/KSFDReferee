@@ -26,6 +26,12 @@ nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
 nav a.on{background:#fff;color:var(--navy);font-weight:700}
 main{margin-left:196px;max-width:1500px;padding:22px 26px 70px}
 th[data-s]{cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;height:38px;padding:0 16px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--sub)}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.tabs button small{font-size:12px;opacity:.8;margin-left:4px}
+.split2{display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:14px;align-items:start}
+@media(max-width:1100px){.split2{grid-template-columns:1fr}}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .pv{position:sticky;top:16px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;max-height:calc(100vh - 32px);overflow:auto}
 .pv .ph{width:132px;height:174px;margin:0 auto 10px;border:1px dashed var(--line);border-radius:8px;background:#fafbfc center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--faint);font-size:12.5px}
@@ -227,7 +233,7 @@ function personRow(p){
 function tableHTML(cols, rows, opt){
   opt = opt || {};
   if (!rows.length) return `<div class="empty">${opt.empty||'자료가 없습니다.'}</div>`;
-  return `<table class="srt"><thead><tr>${cols.map(c=>`<th class="${c.cls||''}"${c.h?' data-s title="누르면 정렬"':''}>${c.h}${c.h?'<span class="ar"></span>':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${opt.go?` class="go" data-go="${esc(opt.go(r))}"`:''}>${cols.map(c=>`<td class="${c.cls||''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="srt"><thead><tr>${cols.map(c=>`<th class="${c.cls||''}"${c.h?' data-s title="누르면 정렬"':''}>${c.h}${c.h?'<span class="ar"></span>':''}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${opt.go?` class="go" data-go="${esc(opt.go(r))}"`:''}${opt.attr?' '+opt.attr(r):''}>${cols.map(c=>`<td class="${c.cls||''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 view.addEventListener('click', e => {
   if (e.target.closest('button,a,input,select,label')) return;
@@ -533,7 +539,7 @@ VIEWS.person = function(id){
     else if (a==='addintl') editIntl(null,id); else if (a==='editintl') editIntl(find(intl,i),id);
     else if (a==='addact') editAct(null,id); else if (a==='editact') editAct(find(acts,i),id);
     else if (a==='addsize') editSize(null,id); else if (a==='editsize') editSize(find(sizes,i),id);
-    else if (a==='renew') { ISS.sel = new Set([id]); ISS.type = find(dom,i).type; location.hash = 'issue'; }
+    else if (a==='renew') { ISS.tab = 'renew'; ISS.rall = true; ISS.sel = new Set([id]); ISS.type = find(dom,i).type; location.hash = 'issue'; }
     else if (a==='card') showCards([find(dom,i)]);
     else if (a==='cert1') { CERT.pid = id; CERT.kind = '심판 자격 확인서'; location.hash = 'certs'; }
     else if (a==='cert2') { CERT.pid = id; CERT.kind = '심판 활동 실적 증명서'; location.hash = 'certs'; }
@@ -578,7 +584,7 @@ VIEWS.intl = function(){
 };
 
 /* ───────── 자격증 발급 (신규·갱신) ───────── */
-const ISS = {sel:new Set(), type:'라이플', q:'', only:'', course:''};
+const ISS = {sel:new Set(), type:'라이플', q:'', only:'', course:'', tab:'renew', rall:false, vq:'', vy:'', vs:'', vsel:new Set()};
 // 그림 불러오기: 비공개 저장소에서 잠깐 쓸 수 있는 주소를 받아 연다
 const imgCache = {};
 async function storedImg(path){
@@ -694,19 +700,24 @@ VIEWS.issue = function(){
   const y = today().getFullYear();
   ISS.issued = ISS.issued || TODAY(); ISS.expires = ISS.expires || (y+5)+'-12-31';
   const cur = pid => D.dom.find(l => l.person_id===pid && l.type===ISS.type && l.status!=='취소');
-  const cand = D.people.map(p => { const l = cur(p.id); return {p, l, s: l ? licState(l) : null}; })
-    .filter(c => (!ISS.q || c.p.name.includes(ISS.q)) && (!ISS.only || (ISS.only==='due' && c.s && (c.s.k==='warn'||c.s.k==='bad')) || (ISS.only==='new' && !c.l)));
-  const picked = [...ISS.sel].filter(id=>P[id]).map(id => ({p:P[id], l:cur(id)}));
+  const allc = D.people.map(p => { const l = cur(p.id); return {p, l, s: l ? licState(l) : null}; });
+  const isDue = c => c.l && (c.s.k==='warn' || c.s.k==='bad');
+  const nDue = allc.filter(isDue).length, nNone = allc.filter(c=>!c.l).length;
+  const tabs = `<div class="tabs">${[['renew','갱신 발급',`만료 임박·만료 ${nDue}명`],['new','신규 발급',`자격 없음 ${nNone}명`],['view','발급 카드 조회·출력',`${D.dom.length}건`]].map(t=>`<button data-tab="${t[0]}" class="${ISS.tab===t[0]?'on':''}">${t[1]}<small>${t[2]}</small></button>`).join('')}</div>`;
+  const bindTabs = () => view.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { ISS.tab = b.dataset.tab; ISS.sel.clear(); ISS.q = ''; VIEWS.issue(); });
+  if (ISS.tab === 'view') return issueView(tabs, bindTabs);
+  const cand = allc.filter(c => (!ISS.q || c.p.name.includes(ISS.q)) && (ISS.tab==='new' ? !c.l : (ISS.rall ? !!c.l : isDue(c))));
+  const picked = [...ISS.sel].filter(id=>P[id]).map(id => ({p:P[id], l:cur(id)})).filter(x => ISS.tab==='new' ? !x.l : !!x.l);
   const nNew = picked.filter(x=>!x.l).length, nRen = picked.length - nNew;
   const o = (v,l,c)=>`<option value="${esc(v)}"${String(v)===String(c)?' selected':''}>${esc(l)}</option>`;
-  view.innerHTML = `<h2 class="pt">자격증 발급 <small>같은 종류의 자격증이 이미 있으면 갱신, 없으면 신규로 처리합니다.</small></h2>
+  view.innerHTML = `<h2 class="pt">자격증 발급 <small>${ISS.tab==='new'?'자격증이 없는 사람에게 새 번호로 발급합니다.':'이미 발급된 자격증의 만료일을 늘려 다시 발급합니다. 자격번호는 그대로입니다.'}</small></h2>${tabs}
   <div class="grid2">
     <div class="card">
       <h3 class="st" style="margin-top:0">1. 대상 고르기 <small>${ISS.sel.size}명 선택</small></h3>
       <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><input type="search" id="iq" placeholder="이름 검색" value="${esc(ISS.q)}" style="flex:1;min-width:120px">
-        <select id="ionly">${o('','전체',ISS.only)}${o('due','만료 임박·만료만',ISS.only)}${o('new','자격 없는 사람만',ISS.only)}</select>
+        ${ISS.tab==='renew'?`<select id="ionly">${o('','만료 임박·만료만',ISS.rall?'1':'')}${o('1','자격 보유자 전체',ISS.rall?'1':'')}</select>`:''}
         <button class="btn" id="iall">보이는 사람 모두</button><button class="btn" id="inone">선택 지우기</button></div>
-      <div class="pick" id="ipick">${cand.map(c=>`<label><input type="checkbox" value="${c.p.id}"${ISS.sel.has(c.p.id)?' checked':''}><b>${esc(c.p.name)}</b><span class="dim">${esc(c.p.birth||'')}</span><span class="sp"></span>${c.l?`<span class="dim num">${esc(c.l.license_no)} · ${esc(c.l.expires_on||'')}</span> <span class="chip c-${c.s.k}">${c.s.lab}</span>`:'<span class="chip c-none">자격 없음</span>'}</label>`).join('') || '<div class="empty">조건에 맞는 사람이 없습니다.</div>'}</div>
+      <div class="pick" id="ipick">${cand.map(c=>`<label><input type="checkbox" value="${c.p.id}"${ISS.sel.has(c.p.id)?' checked':''}><b>${esc(c.p.name)}</b><span class="dim">${esc(c.p.birth||'')}</span><span class="sp"></span>${c.l?`<span class="dim num">${esc(c.l.license_no)} · ${esc(c.l.expires_on||'')}</span> <span class="chip c-${c.s.k}">${c.s.lab}</span>`:'<span class="chip c-none">자격 없음</span>'}</label>`).join('') || `<div class="empty">${ISS.tab==='new'?'자격증이 없는 사람이 없습니다.':'만료 임박·만료된 자격증이 없습니다.'}</div>`}</div>
     </div>
     <div class="card">
       <h3 class="st" style="margin-top:0">2. 발급 내용</h3>
@@ -726,7 +737,7 @@ VIEWS.issue = function(){
   </div>`;
   const re = VIEWS.issue;
   $('iq').oninput = e => { ISS.q = e.target.value; keepFocus('iq', re); };
-  $('ionly').oninput = e => { ISS.only = e.target.value; re(); };
+  bindTabs(); if ($('ionly')) $('ionly').oninput = e => { ISS.rall = e.target.value==='1'; re(); };
   $('ipick').onchange = e => { if (e.target.checked) ISS.sel.add(e.target.value); else ISS.sel.delete(e.target.value); const top = $('ipick').scrollTop; re(); $('ipick').scrollTop = top; };
   $('iall').onclick = () => { cand.forEach(c=>ISS.sel.add(c.p.id)); re(); };
   $('inone').onclick = () => { ISS.sel.clear(); re(); };
@@ -760,26 +771,80 @@ VIEWS.issue = function(){
   };
 };
 
+function issueView(tabs, bindTabs){
+  const years = [...new Set(D.dom.map(l=>(l.license_no||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const rows = D.dom.map(l=>({l, n:pname(l.person_id), s:licState(l)})).filter(r => (!ISS.vq || r.n.includes(ISS.vq) || (r.l.license_no||'').includes(ISS.vq)) && (!ISS.vy || (r.l.license_no||'').startsWith(ISS.vy)) && (!ISS.vs || r.s.k===ISS.vs))
+    .sort((a,b)=>(a.l.license_no||'').localeCompare(b.l.license_no||''));
+  const o = (v,l,c)=>`<option value="${v}"${v===c?' selected':''}>${l}</option>`;
+  const nSel = [...ISS.vsel].filter(id=>D.dom.some(l=>String(l.id)===id)).length;
+  view.innerHTML = `<h2 class="pt">자격증 발급 <small>이미 발급된 자격증 카드를 찾아 보고, 인쇄하거나 그림 파일로 내려받습니다.</small></h2>${tabs}
+  <div class="bar"><input type="search" id="vq" placeholder="이름·자격번호 검색" value="${esc(ISS.vq)}">
+    <select id="vy">${o('','발급 연도 전체',ISS.vy)}${years.map(y=>o(y,y+'년 번호',ISS.vy)).join('')}</select>
+    <select id="vs">${[['','상태 전체'],['ok','유효'],['warn','만료 임박'],['bad','만료']].map(x=>o(x[0],x[1],ISS.vs)).join('')}</select>
+    <span class="sp"></span><button class="btn" id="vall">보이는 ${rows.length}건 모두 선택</button><button class="btn" id="vnone">선택 지우기</button><button class="btn pri" id="vgo"${nSel?'':' disabled'}>선택한 ${nSel}건 카드 보기·출력</button></div>
+  <div class="wrap" id="vwrap">${tableHTML([
+    {h:'',f:r=>`<input type="checkbox" value="${r.l.id}"${ISS.vsel.has(String(r.l.id))?' checked':''}>`},
+    {h:'이름',cls:'nm',f:r=>`<a class="lnk" href="#person/${r.l.person_id}">${esc(r.n)}</a>`},{h:'종류',f:r=>esc(r.l.type)},{h:'자격번호',cls:'num',f:r=>esc(r.l.license_no)},
+    {h:'발급일',cls:'num',f:r=>esc(r.l.issued_on||'')},{h:'만료일',cls:'num',f:r=>esc(r.l.expires_on||'')},{h:'상태',f:r=>chip(r.s)},
+    {h:'자격증',f:r=>r.l.card_path?'<span class="chip c-ok">보관됨</span>':'<span class="dim">없음</span>'},
+    {h:'',cls:'act',f:r=>`<button class="btn sm" data-card="${r.l.id}">카드 보기</button>`}
+  ], rows, {empty:'조건에 맞는 자격증이 없습니다.'})}</div>
+  <div class="foot"><span>${rows.length}건 표시 / 전체 ${D.dom.length}건</span><span>여러 건을 골라 한 번에 인쇄하거나 내려받을 수 있습니다.</span></div>`;
+  bindTabs(); const re = VIEWS.issue, byId = id => D.dom.find(l=>String(l.id)===String(id));
+  $('vq').oninput = e => { ISS.vq = e.target.value; keepFocus('vq', re); };
+  $('vy').oninput = e => { ISS.vy = e.target.value; re(); }; $('vs').oninput = e => { ISS.vs = e.target.value; re(); };
+  $('vall').onclick = () => { rows.forEach(r=>ISS.vsel.add(String(r.l.id))); re(); };
+  $('vnone').onclick = () => { ISS.vsel.clear(); re(); };
+  $('vwrap').onchange = e => { if (e.target.type!=='checkbox') return; if (e.target.checked) ISS.vsel.add(e.target.value); else ISS.vsel.delete(e.target.value);
+    const n = ISS.vsel.size; $('vgo').disabled = !n; $('vgo').textContent = `선택한 ${n}건 카드 보기·출력`; };
+  $('vgo').onclick = () => { const list = [...ISS.vsel].map(byId).filter(Boolean).sort((a,b)=>(a.license_no||'').localeCompare(b.license_no||'')); if (list.length) showCards(list); };
+  view.onclick = e => { const c = e.target.closest('button[data-card]'); if (c) showCards([byId(c.dataset.card)]); };
+}
+
 /* ───────── 활동 실적 ───────── */
 VIEWS.acts = function(){
-  const st = VIEWS.acts.st = VIEWS.acts.st || {q:'',y:'',s:''};
-  const all = D.acts.map(a=>Object.assign({pn:pname(a.person_id)}, a));
-  const years = [...new Set(all.map(a=>(a.start_date||'').slice(0,4)).filter(Boolean))].sort().reverse();
-  const rows = all.filter(a => (!st.q || a.pn.includes(st.q) || a.event_name.includes(st.q)) && (!st.y || (a.start_date||'').startsWith(st.y)) && (!st.s || a.scope===st.s))
-    .sort((a,b)=>(b.start_date||'').localeCompare(a.start_date||'') || a.event_name.localeCompare(b.event_name,'ko') || a.pn.localeCompare(b.pn,'ko'));
-  const nEv = new Set(rows.map(a=>a.event_name+'|'+(a.start_date||''))).size;
+  const st = VIEWS.acts.st = VIEWS.acts.st || {q:'',y:'',s:'',sel:null,zero:false};
+  const years = [...new Set(D.acts.map(a=>(a.start_date||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const fa = D.acts.filter(a => (!st.y || (a.start_date||'').startsWith(st.y)) && (!st.s || a.scope===st.s));
+  const byP = {}; fa.forEach(a => (byP[a.person_id] = byP[a.person_id] || []).push(a));
+  const ql = st.q.trim();
+  const rows = D.people.map(p => { const as = (byP[p.id]||[]).slice().sort((a,b)=>(b.start_date||'').localeCompare(a.start_date||''));
+      return {p, as, n:as.length, dom:as.filter(a=>a.scope==='국내').length, intl:as.filter(a=>a.scope==='국제').length, days:as.reduce((t,a)=>t+(a.days||0),0), last:as[0]}; })
+    .filter(r => (st.zero || r.n>0) && (!ql || r.p.name.includes(ql) || r.as.some(a=>(a.event_name||'').includes(ql))))
+    .sort((a,b)=> b.n-a.n || a.p.name.localeCompare(b.p.name,'ko'));
+  if (!rows.some(r=>r.p.id===st.sel)) st.sel = rows.length ? rows[0].p.id : null;
+  const cur = rows.find(r=>r.p.id===st.sel);
+  const nEv = new Set(fa.map(a=>a.event_name+'|'+(a.start_date||''))).size;
   const o = (v,l,c)=>`<option value="${v}"${v===c?' selected':''}>${l}</option>`;
-  view.innerHTML = `<h2 class="pt">활동 실적 <small>${rows.length}건 · 대회 ${nEv}개</small><span class="sp"></span><button class="btn pri" id="aadd">대회 실적 추가</button></h2>
-  <div class="bar"><input type="search" id="aq" placeholder="이름·대회명 검색" value="${esc(st.q)}"><select id="ay">${o('','연도 전체',st.y)}${years.map(y=>o(y,y+'년',st.y)).join('')}</select><select id="as">${o('','국내·국제 전체',st.s)}${o('국내','국내',st.s)}${o('국제','국제',st.s)}</select><span class="sp"></span><button class="btn" id="axls">엑셀로 내보내기</button></div>
-  <div class="wrap">${tableHTML([
-    {h:'기간',cls:'num',f:a=>esc(a.start_date||'')+(a.end_date&&a.end_date!==a.start_date?' ~ '+esc(a.end_date):'')},{h:'대회명',cls:'wrapc',f:a=>esc(a.event_name)},{h:'구분',f:a=>esc(a.scope||'')},{h:'장소',f:a=>esc(a.place||'')},
-    {h:'이름',cls:'nm',f:a=>`<a class="lnk" href="#person/${a.person_id}">${esc(a.pn)}</a>`},{h:'참가 직위',f:a=>esc(a.role||'')},{h:'일수',cls:'num',f:a=>a.days==null?'':a.days},{h:'',cls:'act',f:a=>`<button class="btn sm" data-id="${a.id}">수정</button>`}
-  ], rows, {empty:'활동 실적이 없습니다. 「대회 실적 추가」로 대회 하나에 여러 명을 한꺼번에 넣을 수 있습니다.'})}</div>`;
+  const lastTxt = r => r.last ? `${esc((r.last.start_date||'').slice(0,4)||'—')} ${esc(r.last.event_name||'')}` : '';
+  view.innerHTML = `<h2 class="pt">활동 실적 <small>개인별 정리 · ${rows.length}명 · 실적 ${fa.length}건 · 대회 ${nEv}개</small><span class="sp"></span><button class="btn pri" id="aadd">대회 실적 추가</button></h2>
+  <div class="bar solo"><input type="search" id="aq" placeholder="이름·대회명 검색" value="${esc(st.q)}"><select id="ay">${o('','연도 전체',st.y)}${years.map(y=>o(y,y+'년',st.y)).join('')}</select><select id="as">${o('','국내·국제 전체',st.s)}${o('국내','국내',st.s)}${o('국제','국제',st.s)}</select>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub)"><input type="checkbox" id="az"${st.zero?' checked':''}>실적 없는 사람도 보기</label><span class="sp"></span><button class="btn" id="axls">엑셀로 내보내기</button></div>
+  <div class="split2">
+    <div class="wrap solo" id="apl" style="max-height:calc(100vh - 190px)">${tableHTML([
+      {h:'이름',cls:'nm',f:r=>esc(r.p.name)},{h:'실적',cls:'num',f:r=>r.n},{h:'국내',cls:'num',f:r=>r.dom||''},{h:'국제',cls:'num',f:r=>r.intl||''},{h:'일수',cls:'num',f:r=>r.days||''},{h:'최근 활동',cls:'wrapc',f:r=>`<span class="dim">${lastTxt(r)}</span>`}
+    ], rows, {empty:'조건에 맞는 사람이 없습니다.', attr:r=>`class="go${r.p.id===st.sel?' sel':''}" data-pid="${r.p.id}"`})}</div>
+    <div>${cur ? `<div class="card" style="margin-bottom:12px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <div><div style="font-size:17px;font-weight:700">${esc(cur.p.name)} <span class="dim" style="font-size:12.5px;font-weight:400">${esc(cur.p.birth||'')}</span></div>
+          <div class="dim" style="font-size:13px">실적 ${cur.n}건 · 국내 ${cur.dom} · 국제 ${cur.intl}${cur.days?` · ${cur.days}일`:''}</div></div>
+        <span class="sp"></span><button class="btn" id="aone">이 사람 실적 추가</button><a class="btn" href="#person/${cur.p.id}">개인 카드</a></div>
+      <div class="wrap solo">${tableHTML([
+        {h:'기간',cls:'num',f:a=>esc(a.start_date||'')+(a.end_date&&a.end_date!==a.start_date?' ~ '+esc(a.end_date):'')},{h:'대회명',cls:'nm wrapc',f:a=>esc(a.event_name)},{h:'구분',f:a=>esc(a.scope||'')},{h:'장소',f:a=>esc(a.place||'')},
+        {h:'참가 직위',f:a=>esc(a.role||'')},{h:'일수',cls:'num',f:a=>a.days==null?'':a.days},{h:'',cls:'act',f:a=>`<button class="btn sm" data-id="${a.id}">수정</button>`}
+      ], cur.as, {empty:'이 조건에 해당하는 활동 실적이 없습니다.'})}</div>` : '<div class="card empty">왼쪽에서 사람을 고르면 그 사람의 활동 실적이 보입니다.</div>'}</div>
+  </div>`;
   const re = VIEWS.acts;
   $('aq').oninput = e => { st.q = e.target.value; keepFocus('aq', re); };
   $('ay').oninput = e => { st.y = e.target.value; re(); }; $('as').oninput = e => { st.s = e.target.value; re(); };
-  view.onclick = e => { const b = e.target.closest('button[data-id]'); if (b) { const a = D.acts.find(x=>String(x.id)===b.dataset.id); editAct(a, a.person_id); } };
-  $('axls').onclick = () => xlsxDownload(`활동실적_${TODAY()}.xlsx`, [{name:'활동 실적', widths:[12,12,36,8,18,10,14,6], rows:[['시작일','종료일','대회명','구분','장소','이름','참가 직위','일수']].concat(rows.map(a=>[a.start_date,a.end_date,a.event_name,a.scope,a.place,a.pn,a.role,a.days]))}]);
+  $('az').onchange = e => { st.zero = e.target.checked; re(); };
+  view.onclick = e => {
+    const b = e.target.closest('button[data-id]'); if (b) { const a = D.acts.find(x=>String(x.id)===b.dataset.id); return editAct(a, a.person_id); }
+    const tr = e.target.closest('#apl tr[data-pid]'); if (tr) { st.sel = rows.find(r=>String(r.p.id)===tr.dataset.pid).p.id; const top = $('apl').scrollTop; re(); $('apl').scrollTop = top; }
+  };
+  if ($('aone')) $('aone').onclick = () => editAct(null, cur.p.id);
+  $('axls').onclick = () => xlsxDownload(`활동실적_${TODAY()}.xlsx`, [
+    {name:'개인별 집계', widths:[10,12,8,8,8,8,40], rows:[['이름','생년월일','실적 수','국내','국제','일수','최근 활동']].concat(rows.map(r=>[r.p.name,r.p.birth||'',r.n,r.dom,r.intl,r.days,r.last?`${(r.last.start_date||'').slice(0,4)} ${r.last.event_name||''}`.trim():'']))},
+    {name:'개인별 상세', widths:[10,12,12,36,8,18,14,6], rows:[['이름','시작일','종료일','대회명','구분','장소','참가 직위','일수']].concat(rows.flatMap(r=>r.as.map(a=>[r.p.name,a.start_date,a.end_date,a.event_name,a.scope,a.place,a.role,a.days])))}]);
   $('aadd').onclick = () => {
     const extra = `<h3 class="st">참가자 <small>이름을 고르고 직위를 적습니다. 직위를 비우면 기본 직위가 들어갑니다.</small></h3><input type="search" id="apq" placeholder="이름 검색" style="width:100%;margin-bottom:6px"><div class="pick" id="apk" style="max-height:220px">${D.people.map(p=>`<label data-n="${esc(p.name)}"><input type="checkbox" value="${p.id}"><b>${esc(p.name)}</b><span class="dim">${esc(p.birth||'')}</span><span class="sp"></span><input type="text" data-role="${p.id}" placeholder="직위" list="roles" style="width:130px;height:28px"></label>`).join('')}</div>`;
     formDialog('대회 실적 추가', [{k:'event_name',label:'대회명',req:true},{k:'scope',label:'구분',type:'select',options:['국내','국제']},{k:'start_date',label:'시작일',type:'date',req:true},{k:'end_date',label:'종료일',type:'date'},{k:'place',label:'장소'},{k:'role',label:'기본 직위',list:'roles'},{k:'days',label:'일수',type:'number'}], {scope:'국내',role:'심판'}, async v => {

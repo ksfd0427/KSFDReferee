@@ -212,3 +212,7 @@ revoke execute on function next_license_no(integer) from anon, public;
 revoke execute on function next_doc_no(integer) from anon, public;
 grant execute on function next_license_no(integer) to authenticated;
 grant execute on function next_doc_no(integer) to authenticated;
+
+-- 추가 항목 (2026-12-11)
+alter table intl_licenses add column if not exists disciplines text;
+alter table issuances add column if not exists payload jsonb;

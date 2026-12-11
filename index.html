@@ -8,7 +8,7 @@
 :root{
   --bg:#f4f5f7; --panel:#fff; --line:#dfe3e8; --line2:#eceff2;
   --ink:#1b2430; --sub:#5b6675; --faint:#8b95a3;
-  --navy:#16324f; --navy2:#22486f; --accent:#1f6feb;
+  --navy:#16324f; --navy2:#22486f;
   --ok:#1a7f4b; --ok-bg:#e4f4ea; --warn:#9a5b00; --warn-bg:#fdf0d5; --bad:#b3261e; --bad-bg:#fde7e5; --none:#6b7280; --none-bg:#eef0f3;
 }
 *{box-sizing:border-box}
@@ -20,32 +20,16 @@ header{background:var(--navy);color:#fff}
 .top .who{margin-left:auto;font-size:12.5px;display:flex;gap:10px;align-items:center;opacity:.9}
 .top .who button{font:inherit;font-size:12px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 10px;cursor:pointer}
 .top .who button:hover{background:rgba(255,255,255,.12)}
-#login{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:10}
-#login form{background:#fff;border-radius:12px;padding:30px 30px 26px;width:340px;max-width:calc(100vw - 32px)}
-#login h2{margin:0 0 2px;font-size:19px;color:var(--navy)}
-#login p{margin:0 0 20px;font-size:12.5px;color:var(--sub)}
-#login label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 4px}
-#login input{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit}
-#login button{width:100%;height:40px;margin-top:20px;border:0;border-radius:7px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
-#login .err{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
-#pwdlg{position:fixed;inset:0;background:rgba(15,25,40,.55);display:flex;align-items:center;justify-content:center;z-index:20}
-#pwdlg[hidden]{display:none}
-#pwdlg form{background:#fff;border-radius:12px;padding:26px 28px 22px;width:360px;max-width:calc(100vw - 32px)}
-#pwdlg h2{margin:0 0 4px;font-size:17px;color:var(--navy)}
-#pwdlg p{margin:0 0 10px;font-size:12.5px;color:var(--sub)}
-#pwdlg label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 4px}
-#pwdlg input{width:100%;height:38px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit}
-#pwdlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-#pwdlg .msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
-#pwdlg .msg.ok{color:var(--ok)}
-body.locked header,body.locked main{display:none}
 nav{max-width:1320px;margin:0 auto;padding:10px 24px 0;display:flex;gap:2px;flex-wrap:wrap}
-nav a{padding:9px 14px;font-size:13.5px;color:rgba(255,255,255,.62);border-radius:6px 6px 0 0;text-decoration:none;cursor:default}
+nav a{padding:9px 14px;font-size:13.5px;color:rgba(255,255,255,.75);border-radius:6px 6px 0 0;text-decoration:none}
+nav a:hover{color:#fff}
 nav a.on{background:var(--bg);color:var(--navy);font-weight:700}
-nav a small{font-size:10.5px;opacity:.7;margin-left:4px}
-main{max-width:1320px;margin:0 auto;padding:22px 24px 60px}
+main{max-width:1320px;margin:0 auto;padding:22px 24px 70px}
+h2.pt{margin:0 0 14px;font-size:19px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h3.st{margin:26px 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+h3.st small,h2.pt small{font-weight:400;font-size:12.5px;color:var(--faint)}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.tile{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer;text-decoration:none}
 .tile:hover{border-color:#b9c2cd}
 .tile.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
 .tile .k{font-size:12.5px;color:var(--sub)}
@@ -54,32 +38,87 @@ main{max-width:1320px;margin:0 auto;padding:22px 24px 60px}
 .tile .n{font-size:12px;color:var(--faint)}
 .tile.warn .v{color:var(--warn)} .tile.bad .v{color:var(--bad)}
 .bar{background:var(--panel);border:1px solid var(--line);border-radius:10px 10px 0 0;border-bottom:0;padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.bar input[type=search],.bar select{height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+.bar.solo{border-radius:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+input[type=search],input[type=text],input[type=date],input[type=number],input[type=password],select,textarea{height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{height:auto;padding:8px 10px;resize:vertical}
 .bar input[type=search]{width:220px}
-.bar .sp{flex:1}
-.bar label.chk{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);user-select:none}
-.btn{height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;font-size:14px;font-weight:400;letter-spacing:0;height:34px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:0 12px;font-family:inherit;cursor:pointer;color:var(--ink);white-space:nowrap;text-decoration:none}
 .btn:hover{background:#f6f8fa}
 .btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
 .btn.pri:hover{background:var(--navy2)}
+.btn.sm{height:26px;padding:0 8px;font-size:12.5px;border-radius:6px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
 .wrap{background:var(--panel);border:1px solid var(--line);border-radius:0 0 10px 10px;overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:1060px}
-th,td{padding:9px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line2)}
-th{position:sticky;top:0;background:#f8f9fb;font-size:12.5px;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line);cursor:pointer;user-select:none}
+.wrap.solo{border-radius:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 12px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line2)}
+th{background:#f8f9fb;font-size:12.5px;color:var(--sub);font-weight:600;border-bottom:1px solid var(--line);user-select:none}
+th[data-k]{cursor:pointer}
 th .ar{font-size:10px;color:var(--faint);margin-left:3px}
-th.grp{cursor:default;text-align:center;border-left:1px solid var(--line);font-size:12px;color:var(--navy);background:#eef2f6}
+th.grp{text-align:center;border-left:1px solid var(--line);font-size:12px;color:var(--navy);background:#eef2f6}
 td.num,th.num{font-variant-numeric:tabular-nums}
 td.l,th.l{border-left:1px solid var(--line2)}
+td.wrapc{white-space:normal}
+td.act{text-align:right}
+td.act .btn{margin-left:4px}
+tbody tr.go{cursor:pointer}
 tbody tr:hover{background:#f7f9fc}
+tbody tr:last-child td{border-bottom:0}
 td.nm{font-weight:600}
-td.dim{color:var(--faint)}
+.dim{color:var(--faint)}
+a.lnk{color:var(--navy2);text-decoration:none;font-weight:600} a.lnk:hover{text-decoration:underline}
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px}
 .c-ok{background:var(--ok-bg);color:var(--ok)} .c-warn{background:var(--warn-bg);color:var(--warn)} .c-bad{background:var(--bad-bg);color:var(--bad)} .c-none{background:var(--none-bg);color:var(--none)}
 .gr{display:inline-block;min-width:22px;text-align:center;font-weight:700;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:#fff}
 .dleft{font-size:12px;color:var(--faint);margin-left:6px}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--faint)}
-.empty{padding:40px;text-align:center;color:var(--faint)}
-@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.bar input[type=search]{width:100%}}
+.empty{padding:26px;text-align:center;color:var(--faint);white-space:normal}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.info{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 18px}
+.info div span{display:block;font-size:12px;color:var(--faint)}
+.info div b{font-weight:600}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:100px 110px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--line2);align-items:baseline}
+.tl li:last-child{border-bottom:0}
+.tl .d{font-variant-numeric:tabular-nums;color:var(--sub)}
+.yb{display:grid;grid-template-columns:70px 1fr 44px;gap:10px;align-items:center;padding:4px 0;font-variant-numeric:tabular-nums}
+.yb i{display:block;height:14px;border-radius:3px;background:var(--navy2)}
+.yb.now i{background:#c98a1a}
+.pick{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.pick label{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line2);cursor:pointer}
+.pick label:hover{background:#f7f9fc}
+.frm{display:grid;grid-template-columns:120px 1fr;gap:10px 12px;align-items:center}
+.frm label{font-size:13px;color:var(--sub)}
+.frm input,.frm select,.frm textarea{width:100%}
+.cards{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}
+.cards figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px}
+.cards canvas{display:block;width:330px;height:auto;border-radius:8px;border:1px solid var(--line2)}
+.cards figcaption{display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12.5px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+.ovl{position:fixed;inset:0;background:rgba(15,25,40,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.ovl[hidden]{display:none}
+.ovl form{background:#fff;border-radius:12px;padding:24px 26px 20px;width:520px;max-width:100%;max-height:calc(100vh - 32px);overflow:auto}
+.ovl h2{margin:0 0 14px;font-size:17px;color:var(--navy)}
+.ovl .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.ovl .msg{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
+.ovl .msg.ok{color:var(--ok)}
+#pwdlg form{width:360px}
+#pwdlg label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 4px}
+#pwdlg input{width:100%;height:38px}
+#login{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:30}
+#login form{background:#fff;border-radius:12px;padding:30px 30px 26px;width:340px;max-width:calc(100vw - 32px)}
+#login h2{margin:0 0 2px;font-size:19px;color:var(--navy)}
+#login p{margin:0 0 20px;font-size:12.5px;color:var(--sub)}
+#login label{display:block;font-size:12.5px;color:var(--sub);margin:12px 0 4px}
+#login input{width:100%;height:38px}
+#login button{width:100%;height:40px;margin-top:20px;border:0;border-radius:7px;background:var(--navy);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#login .err{min-height:18px;margin-top:10px;font-size:12.5px;color:var(--bad)}
+body.locked header,body.locked main{display:none}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.info{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body class="locked">
@@ -87,16 +126,15 @@ td.dim{color:var(--faint)}
   <form id="lf" autocomplete="off">
     <h2>심판 관리 시스템</h2>
     <p>대한장애인사격연맹 사무처 전용</p>
-    <label for="uid">아이디</label><input id="uid" autocomplete="username">
+    <label for="uid">아이디</label><input id="uid" type="text" autocomplete="username">
     <label for="upw">비밀번호</label><input id="upw" type="password" autocomplete="current-password">
     <button type="submit">로그인</button>
     <div class="err" id="lerr"></div>
   </form>
 </div>
-<div id="pwdlg" hidden>
+<div class="ovl" id="pwdlg" hidden>
   <form id="pwf" autocomplete="off">
     <h2>비밀번호 변경</h2>
-    <p>지금 로그인한 계정의 비밀번호를 바꿉니다.</p>
     <label for="pw0">현재 비밀번호</label><input id="pw0" type="password" autocomplete="current-password">
     <label for="pw1">새 비밀번호 (8자 이상)</label><input id="pw1" type="password" autocomplete="new-password">
     <label for="pw2">새 비밀번호 확인</label><input id="pw2" type="password" autocomplete="new-password">
@@ -104,236 +142,631 @@ td.dim{color:var(--faint)}
     <div class="row"><button type="button" class="btn" id="pwcancel">닫기</button><button type="submit" class="btn pri" id="pwsave">변경</button></div>
   </form>
 </div>
+<div class="ovl" id="dlg" hidden><form id="dlgf" autocomplete="off"></form></div>
+<div id="toast"></div>
 <header>
   <div class="top">
-    <h1>심판 관리 시스템</h1><span class="org">대한장애인사격연맹</span><span class="who"><span id="who"></span><button id="pwbtn">비밀번호 변경</button><button id="logout">로그아웃</button></span>
+    <h1>심판 관리 시스템</h1><span class="org">대한장애인사격연맹</span>
+    <span class="who"><span id="who"></span><button id="pwbtn">비밀번호 변경</button><button id="logout">로그아웃</button></span>
   </div>
-  <nav>
-    <a>첫 화면<small>준비 중</small></a>
-    <a class="on">심판 명단</a>
-    <a>국내 자격<small>준비 중</small></a>
-    <a>국제 자격<small>준비 중</small></a>
-    <a>자격증 발급<small>준비 중</small></a>
-    <a>활동 실적<small>준비 중</small></a>
-    <a>증명서 발급<small>준비 중</small></a>
-    <a>명단 출력<small>준비 중</small></a>
+  <nav id="nav">
+    <a href="#home">첫 화면</a><a href="#list">심판 명단</a><a href="#domestic">국내 자격</a><a href="#intl">국제 자격</a>
+    <a href="#issue">자격증 발급</a><a href="#acts">활동 실적</a><a href="#certs">증명서 발급</a><a href="#export">명단 출력</a>
   </nav>
 </header>
-<main>
-  <div class="tiles" id="tiles"></div>
-  <div class="bar">
-    <input type="search" id="q" placeholder="이름·자격번호 검색">
-    <select id="fType"><option value="">자격 종류 전체</option></select>
-    <select id="fStatus"><option value="">국내 자격 상태 전체</option><option value="ok">유효</option><option value="warn">만료 임박 (90일 이내)</option><option value="bad">만료</option><option value="none">국내 자격 없음</option></select>
-    <select id="fYear"><option value="">만료 연도 전체</option></select>
-    <select id="fIntl"><option value="">국제 자격 전체</option><option value="y">국제심판</option><option value="a">국제심판 · 활동중</option><option value="n">국제 자격 없음</option></select>
-    <span class="sp"></span>
-    <button class="btn" id="reset">조건 지우기</button>
-    <button class="btn pri" id="csv">엑셀로 내보내기</button>
-  </div>
-  <div class="wrap">
-    <table>
-      <thead>
-        <tr>
-          <th rowspan="2" data-k="name">이름<span class="ar"></span></th>
-          <th rowspan="2" data-k="birth" class="num">생년월일<span class="ar"></span></th>
-          <th colspan="6" class="grp">국내 자격</th>
-          <th colspan="2" class="grp">국제 자격</th>
-        </tr>
-        <tr>
-          <th data-k="type" class="l">종류<span class="ar"></span></th>
-          <th data-k="no" class="num">자격번호<span class="ar"></span></th>
-          <th data-k="issued" class="num">취득(발급)일<span class="ar"></span></th>
-          <th data-k="course">근거 강습회<span class="ar"></span></th>
-          <th data-k="expires" class="num">만료일<span class="ar"></span></th>
-          <th data-k="status">상태<span class="ar"></span></th>
-          <th data-k="grade" class="l">등급<span class="ar"></span></th>
-          <th data-k="active">활동<span class="ar"></span></th>
-        </tr>
-      </thead>
-      <tbody id="tb"></tbody>
-    </table>
-    <div class="empty" id="empty" hidden>조건에 맞는 심판이 없습니다.</div>
-  </div>
-  <div class="foot"><span id="count"></span><span id="src"></span></div>
-</main>
+<main id="view"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-window.startApp=(function(){
-  const D = window.REF_DATA || {people:[],sources:[],generated:''};
-  const today = new Date(); today.setHours(0,0,0,0);
-  const DAY = 86400000, SOON = 90;
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+(function(){
+"use strict";
+const SB_URL = "https://bltmvhdrtrityspcdrif.supabase.co";
+const SB_KEY = "sb_publishable_gCfJwdm-XKi1s0gOd4nxXQ_L4RP3bkv";   // 공개용 키
+const ID_DOMAIN = "@ksfd-referee.local";
+const ORG = "대한장애인사격연맹", ORG_EN = "Korea Shooting Federation for the Disabled";
+const SOON = 90, DAY = 86400000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sb = window.sb = supabase.createClient(SB_URL, SB_KEY);
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const TODAY = () => iso(today());
+const view = $('view');
+let curEmail = '', D = {people:[],dom:[],intl:[],ren:[],courses:[],acts:[],sizes:[],iss:[]}, P = {}, C = {};
 
-  // 한 사람당 한 줄: 국내 자격은 만료일이 가장 늦은 것을 대표로 쓴다.
-  const rows = D.people.map(p => {
-    const dm = (p.domestic||[]).slice().sort((a,b)=> (b.expires||'').localeCompare(a.expires||''))[0] || null;
-    const it = (p.intl||[])[0] || null;
-    let status='none', left=null;
-    if (dm && dm.expires){
-      left = Math.round((new Date(dm.expires+'T00:00:00') - today)/DAY);
-      status = left < 0 ? 'bad' : (left <= SOON ? 'warn' : 'ok');
+/* ───────── 공통 도구 ───────── */
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(()=>el.classList.remove('on'), 3200); }
+async function q(promise){ const { data, error } = await promise; if (error){ toast('오류: ' + error.message); throw error; } return data; }
+const TABLES = {people:'people', dom:'domestic_licenses', intl:'intl_licenses', ren:'license_renewals', courses:'courses', acts:'activities', sizes:'uniform_sizes', iss:'issuances'};
+async function loadAll(){
+  const keys = Object.keys(TABLES);
+  const res = await Promise.all(keys.map(k => q(sb.from(TABLES[k]).select('*'))));
+  keys.forEach((k,i) => D[k] = res[i] || []);
+  D.people.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  P = Object.fromEntries(D.people.map(p=>[p.id,p])); C = Object.fromEntries(D.courses.map(c=>[c.id,c]));
+}
+const pname = id => P[id] ? P[id].name : '(삭제됨)';
+const cname = id => C[id] ? C[id].name : '';
+// 자격 상태: 정지·취소는 저장값, 그 밖에는 만료일로 계산
+function licState(l){
+  if (l.status === '정지' || l.status === '취소') return {k:'none', lab:l.status, left:null};
+  if (!l.expires_on) return {k:'ok', lab:'유효', left:null};
+  const left = Math.round((new Date(l.expires_on+'T00:00:00') - today())/DAY);
+  return left < 0 ? {k:'bad', lab:'만료', left} : left <= SOON ? {k:'warn', lab:'만료 임박', left} : {k:'ok', lab:'유효', left};
+}
+const chip = s => `<span class="chip c-${s.k}">${s.lab}</span>` + (s.k==='warn' ? `<span class="dleft">${s.left}일 남음</span>` : s.k==='bad' ? `<span class="dleft">${-s.left}일 지남</span>` : '');
+const domOf = pid => D.dom.filter(l=>l.person_id===pid).sort((a,b)=>(b.expires_on||'').localeCompare(a.expires_on||''));
+const intlOf = pid => D.intl.filter(l=>l.person_id===pid);
+const actsOf = pid => D.acts.filter(a=>a.person_id===pid).sort((a,b)=>(b.start_date||'').localeCompare(a.start_date||''));
+// 국제심판 활동중: 직접 표시했거나, 최근 3년 안에 국제대회 실적이 있으면
+function intlActive(pid){
+  const lim = iso(new Date(today().getTime() - 3*365*DAY));
+  return intlOf(pid).some(i=>i.active) || D.acts.some(a=>a.person_id===pid && a.scope==='국제' && (a.start_date||'') >= lim);
+}
+function personRow(p){
+  const dm = domOf(p.id)[0] || null, it = intlOf(p.id)[0] || null, st = dm ? licState(dm) : {k:'none',lab:'없음',left:null};
+  return {id:p.id, name:p.name, birth:p.birth||'', region:p.region||'', type:dm?dm.type:'', no:dm?dm.license_no:'', issued:dm?(dm.issued_on||dm.acquired_on||''):'', course:dm?cname(dm.course_id):'',
+    expires:dm?(dm.expires_on||''):'', st, status:st.k, grade:it?(it.grade||''):'', hasIntl:!!it, intlActive:it?intlActive(p.id):false};
+}
+function tableHTML(cols, rows, opt){
+  opt = opt || {};
+  if (!rows.length) return `<div class="empty">${opt.empty||'자료가 없습니다.'}</div>`;
+  return `<table><thead><tr>${cols.map(c=>`<th class="${c.cls||''}">${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr${opt.go?` class="go" data-go="${esc(opt.go(r))}"`:''}>${cols.map(c=>`<td class="${c.cls||''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+view.addEventListener('click', e => {
+  if (e.target.closest('button,a,input,select,label')) return;
+  const tr = e.target.closest('tr[data-go]'); if (tr) location.hash = tr.dataset.go;
+});
+function closeDlg(){ $('dlg').hidden = true; $('dlgf').innerHTML = ''; $('dlgf').style.width = ''; }
+// 입력 창: fields = [{k,label,type,options,req,list}]
+function formDialog(title, fields, val, onSave, opt){
+  val = val || {}; opt = opt || {};
+  const f = $('dlgf'); f.style.width = '';
+  f.innerHTML = `<h2>${esc(title)}</h2><div class="frm">` + fields.map(x => {
+    const v = val[x.k] == null ? '' : val[x.k], id = 'f_'+x.k;
+    let inp;
+    if (x.type === 'select') inp = `<select id="${id}">${x.options.map(o => { const ov = typeof o === 'object' ? o.v : o, ol = typeof o === 'object' ? o.l : o; return `<option value="${esc(ov)}"${String(ov)===String(v)?' selected':''}>${esc(ol)}</option>`; }).join('')}</select>`;
+    else if (x.type === 'textarea') inp = `<textarea id="${id}" rows="3">${esc(v)}</textarea>`;
+    else if (x.type === 'check') inp = `<input id="${id}" type="checkbox" style="width:auto;height:auto;justify-self:start"${v?' checked':''}>`;
+    else inp = `<input id="${id}" type="${x.type||'text'}" value="${esc(v)}"${x.list?` list="${x.list}"`:''}>`;
+    return `<label for="${id}">${esc(x.label)}${x.req?' *':''}</label>${inp}`;
+  }).join('') + `</div>${opt.extra||''}<div class="msg" id="dlgmsg"></div><div class="row">${opt.onDelete?'<button type="button" class="btn danger" id="dlgdel">삭제</button><span class="sp"></span>':''}<button type="button" class="btn" id="dlgx">닫기</button><button type="submit" class="btn pri" id="dlgok">${opt.ok||'저장'}</button></div>`;
+  $('dlg').hidden = false;
+  const first = f.querySelector('input,select,textarea'); if (first) first.focus();
+  $('dlgx').onclick = closeDlg;
+  if (opt.onDelete) $('dlgdel').onclick = async () => { if (!confirm('삭제할까요? 되돌릴 수 없습니다.')) return; try { await opt.onDelete(); closeDlg(); await refresh(); toast('삭제했습니다.'); } catch(e){} };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const out = {};
+    for (const x of fields){
+      const el = $('f_'+x.k);
+      let v = x.type === 'check' ? el.checked : el.value.trim();
+      if (x.req && (v === '' || v == null)) { $('dlgmsg').textContent = `「${x.label}」을(를) 입력해 주세요.`; el.focus(); return; }
+      if (x.type !== 'check' && v === '') v = null;
+      if (x.type === 'number' && v != null) v = Number(v);
+      out[x.k] = v;
     }
-    return {id:p.id, name:p.name, birth:p.birth||'', type:dm?dm.type:'', no:dm?dm.no:'', issued:dm?dm.issued:'', course:dm?dm.course:'',
-            expires:dm?dm.expires:'', status, left, grade:it?it.grade:'', active:it?(it.active?'활동중':'—'):'', hasIntl:!!it, intlActive:!!(it&&it.active)};
-  });
-  const ST = {ok:['유효','c-ok'], warn:['만료 임박','c-warn'], bad:['만료','c-bad'], none:['없음','c-none']};
-  const ORDER = {bad:0,warn:1,ok:2,none:3};
+    $('dlgok').disabled = true;
+    try { await onSave(out); closeDlg(); await refresh(); toast('저장했습니다.'); }
+    catch(err){ if ($('dlgmsg')) $('dlgmsg').textContent = '저장하지 못했습니다: ' + (err.message||err); }
+    finally { if ($('dlgok')) $('dlgok').disabled = false; }
+  };
+}
+$('dlg').addEventListener('mousedown', e => { if (e.target === $('dlg')) closeDlg(); });
+function xlsxDownload(name, sheets){
+  const wb = XLSX.utils.book_new();
+  for (const s of sheets){ const ws = XLSX.utils.aoa_to_sheet(s.rows); if (s.widths) ws['!cols'] = s.widths.map(w=>({wch:w})); XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0,31)); }
+  XLSX.writeFile(wb, name);
+}
+async function refresh(){ await loadAll(); route(); }
 
-  // 요약
+/* ───────── 화면 이동 ───────── */
+const VIEWS = {};
+function route(){
+  const [name, arg] = (location.hash.slice(1) || 'home').split('/');
+  const key = VIEWS[name] ? name : 'home';
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#'+(key==='person'?'list':key)));
+  view.onclick = null;
+  VIEWS[key](arg);
+}
+window.addEventListener('hashchange', () => { if (!document.body.classList.contains('locked')) { route(); window.scrollTo(0,0); } });
+
+/* ───────── 첫 화면 ───────── */
+VIEWS.home = function(){
+  const rows = D.people.map(personRow);
   const cnt = f => rows.filter(f).length;
+  const soon = rows.filter(r=>r.status==='warn'||r.status==='bad').sort((a,b)=>a.expires.localeCompare(b.expires));
+  const byYear = {}; D.dom.forEach(l => { if (l.expires_on && l.status!=='취소') { const y = l.expires_on.slice(0,4); byYear[y] = (byYear[y]||0)+1; } });
+  const ys = Object.keys(byYear).sort(), mx = Math.max(1, ...Object.values(byYear)), ty = String(today().getFullYear());
+  const recent = D.iss.slice().sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||'')).slice(0,8);
+  view.innerHTML = `
+  <div class="tiles">
+    <a class="tile" href="#list"><div class="k">전체 심판</div><div class="v">${rows.length}<small>명</small></div><div class="n">국내·국제 합산 인원</div></a>
+    <a class="tile" href="#domestic"><div class="k">국내 자격 유효</div><div class="v">${cnt(r=>r.status==='ok'||r.status==='warn')}<small>명</small></div><div class="n">만료 임박 포함</div></a>
+    <a class="tile warn" href="#list/warn"><div class="k">90일 안에 만료</div><div class="v">${cnt(r=>r.status==='warn')}<small>명</small></div><div class="n">갱신 대상</div></a>
+    <a class="tile bad" href="#list/bad"><div class="k">만료됨</div><div class="v">${cnt(r=>r.status==='bad')}<small>명</small></div><div class="n">갱신하지 않은 자격</div></a>
+    <a class="tile" href="#intl"><div class="k">국제심판</div><div class="v">${cnt(r=>r.hasIntl)}<small>명</small></div><div class="n">활동중 ${cnt(r=>r.intlActive)}명</div></a>
+  </div>
+  <div class="grid2">
+    <div>
+      <h3 class="st" style="margin-top:6px">만료 임박·만료 <small>${soon.length}명</small><span class="sp"></span><a class="btn sm" href="#issue">자격증 발급으로</a></h3>
+      <div class="wrap solo" style="max-height:440px">${tableHTML([
+        {h:'이름', cls:'nm', f:r=>esc(r.name)}, {h:'자격번호', cls:'num', f:r=>esc(r.no)}, {h:'만료일', cls:'num', f:r=>esc(r.expires)}, {h:'상태', f:r=>chip(r.st)}
+      ], soon, {go:r=>'person/'+r.id, empty:'90일 안에 만료되거나 만료된 자격이 없습니다.'})}</div>
+    </div>
+    <div>
+      <h3 class="st" style="margin-top:6px">연도별 만료 인원 <small>국내 자격</small></h3>
+      <div class="card">${ys.length ? ys.map(y=>`<div class="yb${y===ty?' now':''}"><span>${y}년</span><span><i style="width:${Math.round(byYear[y]/mx*100)}%"></i></span><b>${byYear[y]}</b></div>`).join('') : '<div class="dim">자료가 없습니다.</div>'}</div>
+      <h3 class="st">최근 발급</h3>
+      <div class="wrap solo">${tableHTML([
+        {h:'발급일', cls:'num', f:r=>esc(r.issued_on)}, {h:'종류', f:r=>esc(r.kind)+(r.mode?` <span class="dim">(${esc(r.mode)})</span>`:'')}, {h:'대상', cls:'nm', f:r=>esc(pname(r.person_id))}, {h:'번호', cls:'num', f:r=>esc(r.doc_no)}
+      ], recent, {empty:'아직 발급 내역이 없습니다.'})}</div>
+    </div>
+  </div>`;
+};
+
+/* ───────── 심판 명단 ───────── */
+const LS = {q:'', type:'', status:'', year:'', intl:'', sortK:'expires', sortDir:1};
+const clearLS = () => Object.assign(LS, {q:'',type:'',status:'',year:'',intl:''});
+VIEWS.list = function(arg){
+  if (arg === 'warn' || arg === 'bad') { clearLS(); LS.status = arg; history.replaceState(null,'','#list'); }
+  const rows = D.people.map(personRow), cnt = f => rows.filter(f).length;
   const tiles = [
     {k:'전체 심판', v:rows.length, n:'국내·국제 합산 인원', set:{}},
-    {k:'국내 자격 유효', v:cnt(r=>r.status==='ok'||r.status==='warn'), n:'만료 임박 포함', set:{}, cls:''},
-    {k:'90일 안에 만료', v:cnt(r=>r.status==='warn'), n:'갱신 대상', set:{fStatus:'warn'}, cls:'warn'},
-    {k:'만료됨', v:cnt(r=>r.status==='bad'), n:'갱신하지 않은 자격', set:{fStatus:'bad'}, cls:'bad'},
-    {k:'국제심판', v:cnt(r=>r.hasIntl), n:'활동중 '+cnt(r=>r.intlActive)+'명', set:{fIntl:'y'}},
+    {k:'국내 자격 유효', v:cnt(r=>r.status==='ok'||r.status==='warn'), n:'만료 임박 포함', set:{}},
+    {k:'90일 안에 만료', v:cnt(r=>r.status==='warn'), n:'갱신 대상', set:{status:'warn'}, cls:'warn'},
+    {k:'만료됨', v:cnt(r=>r.status==='bad'), n:'갱신하지 않은 자격', set:{status:'bad'}, cls:'bad'},
+    {k:'국제심판', v:cnt(r=>r.hasIntl), n:'활동중 '+cnt(r=>r.intlActive)+'명', set:{intl:'y'}},
   ];
-  $('tiles').innerHTML = tiles.map((t,i)=>`<button class="tile ${t.cls||''}" data-i="${i}"><div class="k">${t.k}</div><div class="v">${t.v}<small>명</small></div><div class="n">${t.n}</div></button>`).join('');
-  $('tiles').addEventListener('click', e=>{
-    const b = e.target.closest('.tile'); if(!b) return;
-    clearFilters(); const s = tiles[+b.dataset.i].set; for (const k in s) $(k).value = s[k]; draw();
+  const types = [...new Set(rows.map(r=>r.type).filter(Boolean))].sort(), years = [...new Set(rows.map(r=>r.expires.slice(0,4)).filter(Boolean))].sort();
+  const ORDER = {bad:0,warn:1,ok:2,none:3};
+  const opt = (v,l,cur) => `<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`;
+  view.innerHTML = `
+  <div class="tiles">${tiles.map((t,i)=>`<button class="tile ${t.cls||''}" data-i="${i}"><div class="k">${t.k}</div><div class="v">${t.v}<small>명</small></div><div class="n">${t.n}</div></button>`).join('')}</div>
+  <div class="bar">
+    <input type="search" id="q" placeholder="이름·자격번호 검색" value="${esc(LS.q)}">
+    <select id="fType">${opt('','자격 종류 전체',LS.type)}${types.map(t=>opt(t,t,LS.type)).join('')}</select>
+    <select id="fStatus">${[['','국내 자격 상태 전체'],['ok','유효'],['warn','만료 임박 (90일 이내)'],['bad','만료'],['none','국내 자격 없음·정지']].map(o=>opt(o[0],o[1],LS.status)).join('')}</select>
+    <select id="fYear">${opt('','만료 연도 전체',LS.year)}${years.map(y=>opt(y,y+'년 만료',LS.year)).join('')}</select>
+    <select id="fIntl">${[['','국제 자격 전체'],['y','국제심판'],['a','국제심판 · 활동중'],['n','국제 자격 없음']].map(o=>opt(o[0],o[1],LS.intl)).join('')}</select>
+    <span class="sp"></span>
+    <button class="btn" id="reset">조건 지우기</button><button class="btn" id="xls">엑셀로 내보내기</button><button class="btn pri" id="addp">심판 추가</button>
+  </div>
+  <div class="wrap"><table style="min-width:1060px"><thead>
+    <tr><th rowspan="2" data-k="name">이름<span class="ar"></span></th><th rowspan="2" data-k="birth" class="num">생년월일<span class="ar"></span></th><th colspan="6" class="grp">국내 자격</th><th colspan="2" class="grp">국제 자격</th></tr>
+    <tr><th data-k="type" class="l">종류<span class="ar"></span></th><th data-k="no" class="num">자격번호<span class="ar"></span></th><th data-k="issued" class="num">취득(발급)일<span class="ar"></span></th><th data-k="course">근거 강습회<span class="ar"></span></th><th data-k="expires" class="num">만료일<span class="ar"></span></th><th data-k="status">상태<span class="ar"></span></th><th data-k="grade" class="l">등급<span class="ar"></span></th><th>활동</th></tr>
+  </thead><tbody id="tb"></tbody></table><div class="empty" id="empty" hidden>조건에 맞는 심판이 없습니다.</div></div>
+  <div class="foot"><span id="count"></span><span>이름을 누르면 개인 카드가 열립니다.</span></div>`;
+  const filtered = () => rows.filter(r =>
+    (!LS.q || r.name.toLowerCase().includes(LS.q.toLowerCase()) || r.no.toLowerCase().includes(LS.q.toLowerCase())) &&
+    (!LS.type || r.type===LS.type) && (!LS.status || r.status===LS.status) && (!LS.year || r.expires.startsWith(LS.year)) &&
+    (!LS.intl || (LS.intl==='y'&&r.hasIntl) || (LS.intl==='a'&&r.intlActive) || (LS.intl==='n'&&!r.hasIntl))
+  ).sort((a,b)=>{
+    let x=a[LS.sortK], y=b[LS.sortK];
+    if (LS.sortK==='status') return (ORDER[x]-ORDER[y])*LS.sortDir || a.name.localeCompare(b.name,'ko');
+    if (!x && y) return 1; if (x && !y) return -1;
+    return String(x).localeCompare(String(y),'ko')*LS.sortDir || a.name.localeCompare(b.name,'ko');
   });
-
-  // 조건 목록 채우기
-  [...new Set(rows.map(r=>r.type).filter(Boolean))].sort().forEach(v=>$('fType').insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`));
-  [...new Set(rows.map(r=>r.expires.slice(0,4)).filter(Boolean))].sort().forEach(v=>$('fYear').insertAdjacentHTML('beforeend',`<option value="${v}">${v}년 만료</option>`));
-
-  const MASK = new URLSearchParams(location.search).get('mask')==='1'; // 캡처용
-  let sortK='expires', sortDir=1;
-  const maskName = s => s.length<=1 ? s : s[0] + '○'.repeat(s.length-1);
-  const maskBirth = s => s ? s.slice(0,4)+'-••-••' : '';
-
-  function filtered(){
-    const q = $('q').value.trim().toLowerCase(), ft=$('fType').value, fs=$('fStatus').value, fy=$('fYear').value, fi=$('fIntl').value;
-    return rows.filter(r =>
-      (!q || r.name.toLowerCase().includes(q) || r.no.toLowerCase().includes(q)) &&
-      (!ft || r.type===ft) && (!fs || r.status===fs) && (!fy || r.expires.startsWith(fy)) &&
-      (!fi || (fi==='y'&&r.hasIntl) || (fi==='a'&&r.intlActive) || (fi==='n'&&!r.hasIntl))
-    ).sort((a,b)=>{
-      let x=a[sortK], y=b[sortK];
-      if (sortK==='status'){ x=ORDER[x]; y=ORDER[y]; return (x-y)*sortDir || a.name.localeCompare(b.name,'ko'); }
-      if (!x && y) return 1; if (x && !y) return -1;           // 빈 값은 항상 아래로
-      return String(x).localeCompare(String(y),'ko')*sortDir || a.name.localeCompare(b.name,'ko');
-    });
-  }
   function draw(){
-    const m = MASK, list = filtered();
-    $('tb').innerHTML = list.map(r=>{
-      const [lab,cls] = ST[r.status];
-      const left = r.status==='warn' ? `<span class="dleft">${r.left}일 남음</span>` : (r.status==='bad' ? `<span class="dleft">${-r.left}일 지남</span>` : '');
-      return `<tr>
-        <td class="nm">${esc(m?maskName(r.name):r.name)}</td>
-        <td class="num ${r.birth?'':'dim'}">${r.birth?esc(m?maskBirth(r.birth):r.birth):'미입력'}</td>
-        <td class="l ${r.type?'':'dim'}">${esc(r.type||'—')}</td>
-        <td class="num">${esc(r.no)}</td>
-        <td class="num">${esc(r.issued)}</td>
-        <td>${esc(r.course)}</td>
-        <td class="num">${esc(r.expires)}${left}</td>
-        <td><span class="chip ${cls}">${lab}</span></td>
-        <td class="l">${r.grade?`<span class="gr">${esc(r.grade)}</span>`:'<span class="dim" style="color:var(--faint)">—</span>'}</td>
-        <td class="${r.active==='활동중'?'':'dim'}">${esc(r.active||'')}</td>
-      </tr>`;
-    }).join('');
+    const list = filtered();
+    $('tb').innerHTML = list.map(r=>`<tr class="go" data-go="person/${r.id}">
+      <td class="nm">${esc(r.name)}</td><td class="num ${r.birth?'':'dim'}">${esc(r.birth||'미입력')}</td>
+      <td class="l ${r.type?'':'dim'}">${esc(r.type||'—')}</td><td class="num">${esc(r.no)}</td><td class="num">${esc(r.issued)}</td><td>${esc(r.course)}</td>
+      <td class="num">${esc(r.expires)}</td><td>${chip(r.st)}</td>
+      <td class="l">${r.grade?`<span class="gr">${esc(r.grade)}</span>`:'<span class="dim">—</span>'}</td><td class="${r.intlActive?'':'dim'}">${r.hasIntl?(r.intlActive?'활동중':'—'):''}</td></tr>`).join('');
     $('empty').hidden = list.length>0;
-    $('count').textContent = `${list.length}명 표시 / 전체 ${rows.length}명 · 기준일 ${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-    document.querySelectorAll('th[data-k]').forEach(th=>{ th.querySelector('.ar').textContent = th.dataset.k===sortK ? (sortDir>0?'▲':'▼') : ''; });
-    document.querySelectorAll('.tile').forEach((b,i)=>{
-      const s = tiles[i].set, keys = Object.keys(s);
-      b.classList.toggle('on', keys.length>0 && keys.every(k=>$(k).value===s[k]));
-    });
+    $('count').textContent = `${list.length}명 표시 / 전체 ${rows.length}명 · 기준일 ${TODAY()}`;
+    view.querySelectorAll('th[data-k]').forEach(th=>{ th.querySelector('.ar').textContent = th.dataset.k===LS.sortK ? (LS.sortDir>0?'▲':'▼') : ''; });
+    view.querySelectorAll('.tile').forEach((b,i)=>{ const s = tiles[i].set, ks = Object.keys(s); b.classList.toggle('on', ks.length>0 && ks.every(k=>LS[k]===s[k])); });
   }
-  function clearFilters(){ ['q','fType','fStatus','fYear','fIntl'].forEach(id=>$(id).value=''); }
-
-  document.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{
-    if (sortK===th.dataset.k) sortDir=-sortDir; else { sortK=th.dataset.k; sortDir=1; } draw();
-  }));
-  ['q','fType','fStatus','fYear','fIntl'].forEach(id=>$(id).addEventListener('input',draw));
-  $('reset').addEventListener('click',()=>{ clearFilters(); draw(); });
-  $('csv').addEventListener('click',()=>{
-    const head=['이름','생년월일','국내 자격 종류','자격번호','취득(발급)일','근거 강습회','만료일','상태','국제 등급','국제 활동'];
-    const lines=[head].concat(filtered().map(r=>[r.name,r.birth,r.type,r.no,r.issued,r.course,r.expires,ST[r.status][0],r.grade,r.active==='—'?'':r.active]));
-    const csv='﻿'+lines.map(l=>l.map(v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    a.download='심판명단_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); URL.revokeObjectURL(a.href);
-  });
-
-  $('src').textContent = '자료: ' + (D.sources||[]).join(', ') + '';
+  const bind = (id,k) => $(id).addEventListener('input', e => { LS[k] = e.target.value; draw(); });
+  bind('q','q'); bind('fType','type'); bind('fStatus','status'); bind('fYear','year'); bind('fIntl','intl');
+  view.querySelectorAll('th[data-k]').forEach(th=>th.addEventListener('click',()=>{ if (LS.sortK===th.dataset.k) LS.sortDir=-LS.sortDir; else { LS.sortK=th.dataset.k; LS.sortDir=1; } draw(); }));
+  view.querySelector('.tiles').addEventListener('click', e=>{ const b = e.target.closest('.tile'); if(!b) return; clearLS(); Object.assign(LS, tiles[+b.dataset.i].set); VIEWS.list(); });
+  $('reset').onclick = () => { clearLS(); VIEWS.list(); };
+  $('xls').onclick = () => xlsxDownload(`심판명단_${TODAY()}.xlsx`, [{name:'심판 명단', widths:[10,12,10,12,12,22,12,10,8,8], rows:[['이름','생년월일','국내 자격 종류','자격번호','취득(발급)일','근거 강습회','만료일','상태','국제 등급','국제 활동']].concat(filtered().map(r=>[r.name,r.birth,r.type,r.no,r.issued,r.course,r.expires,r.st.lab,r.grade,r.hasIntl?(r.intlActive?'활동중':''):'']))}]);
+  $('addp').onclick = () => editPerson(null);
   draw();
-});
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>
-// 로그인과 자료 불러오기 (수파베이스). 자료는 로그인한 계정만 읽을 수 있다.
-(function(){
-  const SB_URL = "https://bltmvhdrtrityspcdrif.supabase.co";
-  const SB_KEY = "sb_publishable_gCfJwdm-XKi1s0gOd4nxXQ_L4RP3bkv";   // 공개용 키 (브라우저에 두어도 되는 키)
-  const ID_DOMAIN = "@ksfd-referee.local";                          // 아이디만 넣으면 이 주소를 붙여 로그인한다
-  const $ = id => document.getElementById(id);
-  const sb = window.sb = supabase.createClient(SB_URL, SB_KEY);
+};
+const PERSON_FIELDS = [
+  {k:'name',label:'이름',req:true},{k:'name_en',label:'영문 이름'},{k:'birth',label:'생년월일',type:'date'},{k:'gender',label:'성별',type:'select',options:['','남','여']},
+  {k:'region',label:'소속 시도'},{k:'phone',label:'연락처'},{k:'email',label:'이메일'},{k:'address',label:'주소'},
+  {k:'status',label:'상태',type:'select',options:['활동','휴면','은퇴']},{k:'note',label:'비고',type:'textarea'}];
+function editPerson(p){
+  formDialog(p ? '기본 정보 수정' : '심판 추가', PERSON_FIELDS, p || {status:'활동'}, async v => {
+    if (p) await q(sb.from('people').update(v).eq('id', p.id));
+    else { const r = await q(sb.from('people').insert(v).select().single()); location.hash = 'person/'+r.id; }
+  }, p ? {onDelete: async () => { await q(sb.from('people').delete().eq('id', p.id)); location.hash = 'list'; }} : {});
+}
 
-  async function loadData(){
-    const { data, error } = await sb.from("people")
-      .select("id,name,birth,region,status,domestic_licenses(type,license_no,acquired_on,issued_on,expires_on,status,courses(name)),intl_licenses(kind,body,grade,active)")
-      .order("name");
-    if (error) throw error;
-    window.REF_DATA = { sources:["심판 관리 시스템 데이터베이스"], people: data.map(p => ({
-      id:p.id, name:p.name, birth:p.birth||"",
-      domestic:(p.domestic_licenses||[]).map(d => ({ type:d.type, no:d.license_no, issued:d.issued_on||d.acquired_on||"", expires:d.expires_on||"", course:d.courses?d.courses.name:"" })),
-      intl:(p.intl_licenses||[]).map(i => ({ grade:i.grade||"", active:!!i.active }))
-    })) };
-  }
-  async function enter(user){
-    $("lerr").style.color = "var(--sub)"; $("lerr").textContent = "자료를 불러오는 중입니다…";
-    try { await loadData(); }
-    catch(e){ $("lerr").style.color = ""; $("lerr").textContent = "자료를 불러오지 못했습니다: " + (e.message||e); return; }
-    $("login").remove(); document.body.classList.remove("locked");
-    curEmail = user.email || "";
-    $("who").textContent = curEmail.replace(ID_DOMAIN,"") + " 님";
-    window.startApp();
-  }
-  // 비밀번호 변경: 현재 비밀번호를 다시 확인한 뒤 새 비밀번호로 바꾼다.
-  let curEmail = "";
-  const pwMsg = (t, ok) => { $("pwmsg").textContent = t; $("pwmsg").classList.toggle("ok", !!ok); };
-  const pwClose = () => { $("pwdlg").hidden = true; ["pw0","pw1","pw2"].forEach(i => $(i).value = ""); pwMsg(""); };
-  $("pwbtn").addEventListener("click", () => { $("pwdlg").hidden = false; $("pw0").focus(); });
-  $("pwcancel").addEventListener("click", pwClose);
-  $("pwdlg").addEventListener("mousedown", e => { if (e.target === $("pwdlg")) pwClose(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pwdlg").hidden) pwClose(); });
-  $("pwf").addEventListener("submit", async e => {
-    e.preventDefault();
-    const p0 = $("pw0").value, p1 = $("pw1").value, p2 = $("pw2").value;
-    if (!p0 || !p1 || !p2) return pwMsg("세 칸을 모두 입력해 주세요.");
-    if (p1.length < 8) return pwMsg("새 비밀번호는 8자 이상이어야 합니다.");
-    if (p1 !== p2) return pwMsg("새 비밀번호와 확인이 서로 다릅니다.");
-    if (p1 === p0) return pwMsg("새 비밀번호가 현재 비밀번호와 같습니다.");
-    $("pwsave").disabled = true; pwMsg("");
+/* ───────── 개인 카드 ───────── */
+const courseOptions = () => [{v:'',l:'(선택 안 함)'}].concat(D.courses.slice().sort((a,b)=>b.name.localeCompare(a.name,'ko')).map(c=>({v:c.id,l:c.name})));
+const DOM_FIELDS = () => [
+  {k:'type',label:'자격 종류',type:'select',options:['라이플','산탄총'],req:true},{k:'license_no',label:'자격번호',req:true},
+  {k:'acquired_on',label:'취득일',type:'date'},{k:'course_id',label:'근거 강습회',type:'select',options:courseOptions()},
+  {k:'issued_on',label:'발급일',type:'date'},{k:'expires_on',label:'만료일',type:'date'},
+  {k:'status',label:'상태',type:'select',options:['유효','정지','취소']},{k:'note',label:'비고'}];
+const INTL_FIELDS = () => [
+  {k:'body',label:'발급 기구',list:'bodies'},{k:'kind',label:'자격 종류'},{k:'grade',label:'등급',type:'select',options:['','A','B','C']},
+  {k:'license_no',label:'자격번호'},{k:'acquired_on',label:'취득일',type:'date'},{k:'course_id',label:'근거 강습회',type:'select',options:courseOptions()},
+  {k:'expires_on',label:'유효기간(만료일)',type:'date'},{k:'disciplines',label:'승인 종목'},{k:'active',label:'활동중 표시',type:'check'},{k:'note',label:'비고'}];
+const ACT_FIELDS = [
+  {k:'event_name',label:'대회명',req:true},{k:'scope',label:'구분',type:'select',options:['국내','국제']},{k:'start_date',label:'시작일',type:'date'},{k:'end_date',label:'종료일',type:'date'},
+  {k:'place',label:'장소'},{k:'role',label:'참가 직위',list:'roles'},{k:'days',label:'일수',type:'number'},{k:'note',label:'비고'}];
+const saver = (table, row, extra) => async v => { if (row) await q(sb.from(table).update(v).eq('id', row.id)); else await q(sb.from(table).insert(Object.assign(v, extra||{}))); };
+const deleter = (table, row) => row ? {onDelete: () => q(sb.from(table).delete().eq('id', row.id))} : {};
+function editDom(l, pid){ formDialog(l?'국내 자격 수정':'국내 자격 추가', DOM_FIELDS(), l || {type:'라이플',status:'유효'}, saver('domestic_licenses', l, {person_id:pid}), deleter('domestic_licenses', l)); }
+function editIntl(l, pid){ formDialog(l?'국제 자격 수정':'국제 자격 추가', INTL_FIELDS(), l || {body:'ISSF',kind:'국제심판'}, saver('intl_licenses', l, {person_id:pid}), deleter('intl_licenses', l)); }
+function editAct(a, pid){ formDialog(a?'활동 실적 수정':'활동 실적 추가', ACT_FIELDS, a || {scope:'국내'}, saver('activities', a, {person_id:pid}), deleter('activities', a)); }
+function editSize(s, pid){ formDialog(s?'피복 치수 수정':'피복 치수 추가', [{k:'year',label:'연도',type:'number',req:true},{k:'size',label:'근무복 치수',req:true},{k:'note',label:'비고'}], s || {year:today().getFullYear()}, saver('uniform_sizes', s, {person_id:pid}), deleter('uniform_sizes', s)); }
+VIEWS.person = function(id){
+  const p = P[id]; if (!p) { location.hash = 'list'; return; }
+  const dom = domOf(id), intl = intlOf(id), acts = actsOf(id), sizes = D.sizes.filter(s=>s.person_id===id).sort((a,b)=>b.year-a.year), iss = D.iss.filter(i=>i.person_id===id).sort((a,b)=>(b.issued_on||'').localeCompare(a.issued_on||''));
+  // 자격 이력: 취득 → 갱신 → 만료 예정
+  const tl = [], T = TODAY();
+  dom.forEach(l => {
+    tl.push({d:l.acquired_on||l.issued_on||'', k:'국내 취득', t:`${l.type} ${l.license_no}` + (l.course_id?` · ${cname(l.course_id)}`:'')});
+    D.ren.filter(r=>r.license_id===l.id).forEach(r => tl.push({d:r.renewed_on, k:'국내 갱신', t:`${l.license_no} · 만료일 ${r.prev_expires_on||'?'} → ${r.new_expires_on}` + (r.course_id?` · ${cname(r.course_id)}`:'')}));
+    if (l.expires_on) tl.push({d:l.expires_on, k: l.expires_on < T ? '국내 만료' : '만료 예정', t:`${l.type} ${l.license_no}`, fut: l.expires_on >= T});
+  });
+  intl.forEach(l => {
+    if (l.acquired_on) tl.push({d:l.acquired_on, k:'국제 취득', t:[l.body,l.kind,l.grade,l.license_no].filter(Boolean).join(' ')});
+    if (l.expires_on) tl.push({d:l.expires_on, k: l.expires_on < T ? '국제 만료' : '국제 만료 예정', t:[l.body,l.grade,l.license_no].filter(Boolean).join(' '), fut:l.expires_on >= T});
+  });
+  tl.sort((a,b)=>(a.d||'').localeCompare(b.d||''));
+  const byY = {}; acts.forEach(a => { const y = (a.start_date||'').slice(0,4)||'미상'; byY[y] = byY[y] || {n:0,d:0}; byY[y].n++; byY[y].d += a.days||0; });
+  const curSize = sizes[0];
+  const info = [['영문 이름',p.name_en],['생년월일',p.birth],['성별',p.gender],['소속 시도',p.region],['연락처',p.phone],['이메일',p.email],['주소',p.address],['상태',p.status],['현재 근무복 치수',curSize?`${curSize.size} (${curSize.year}년)`:''],['비고',p.note]];
+  view.innerHTML = `
+  <h2 class="pt"><a class="btn sm" href="#list">← 명단</a>${esc(p.name)} <small>${esc(p.birth||'')}</small><span class="sp"></span>
+    <button class="btn" data-a="cert1">자격 확인서</button><button class="btn" data-a="cert2">활동 실적 증명서</button><button class="btn pri" data-a="edit">기본 정보 수정</button></h2>
+  <div class="card"><div class="info">${info.map(([k,v])=>`<div><span>${k}</span><b class="${v?'':'dim'}">${esc(v||'—')}</b></div>`).join('')}</div></div>
+  <h3 class="st">자격 이력 <small>취득 → 갱신 → 만료 예정</small></h3>
+  <div class="card">${tl.length ? `<ul class="tl">${tl.map(e=>`<li><span class="d">${esc(e.d||'날짜 없음')}</span><span><span class="chip ${e.fut?'c-warn':e.k.includes('만료')?'c-bad':'c-ok'}">${e.k}</span></span><span>${esc(e.t)}</span></li>`).join('')}</ul>` : '<div class="dim">자격 기록에 날짜가 없습니다.</div>'}</div>
+  <h3 class="st">국내 자격<span class="sp"></span><button class="btn sm" data-a="adddom">추가</button></h3>
+  <div class="wrap solo">${tableHTML([
+    {h:'종류',f:l=>esc(l.type)},{h:'자격번호',cls:'num',f:l=>esc(l.license_no)},{h:'취득일',cls:'num',f:l=>esc(l.acquired_on||'')},{h:'근거 강습회',f:l=>esc(cname(l.course_id))},
+    {h:'발급일',cls:'num',f:l=>esc(l.issued_on||'')},{h:'만료일',cls:'num',f:l=>esc(l.expires_on||'')},{h:'상태',f:l=>chip(licState(l))},
+    {h:'',cls:'act',f:l=>`<button class="btn sm" data-a="card" data-id="${l.id}">자격증 파일</button><button class="btn sm" data-a="renew" data-id="${l.id}">갱신</button><button class="btn sm" data-a="editdom" data-id="${l.id}">수정</button>`}
+  ], dom, {empty:'국내 자격이 없습니다.'})}</div>
+  <h3 class="st">국제 자격<span class="sp"></span><button class="btn sm" data-a="addintl">추가</button></h3>
+  <div class="wrap solo">${tableHTML([
+    {h:'발급 기구',f:l=>esc(l.body||'')},{h:'종류',f:l=>esc(l.kind||'')},{h:'등급',f:l=>l.grade?`<span class="gr">${esc(l.grade)}</span>`:''},{h:'자격번호',cls:'num',f:l=>esc(l.license_no||'')},
+    {h:'취득일',cls:'num',f:l=>esc(l.acquired_on||'')},{h:'근거 강습회',f:l=>esc(cname(l.course_id))},{h:'유효기간',cls:'num',f:l=>esc(l.expires_on||'')},{h:'승인 종목',f:l=>esc(l.disciplines||'')},
+    {h:'활동',f:l=>intlActive(id)?'활동중':'<span class="dim">—</span>'},{h:'',cls:'act',f:l=>`<button class="btn sm" data-a="editintl" data-id="${l.id}">수정</button>`}
+  ], intl, {empty:'국제 자격이 없습니다.'})}</div>
+  <h3 class="st">활동 실적 <small>${acts.length}건${Object.keys(byY).length?' · '+Object.keys(byY).sort().reverse().map(y=>`${y}년 ${byY[y].n}회${byY[y].d?` ${byY[y].d}일`:''}`).join(', '):''}</small><span class="sp"></span><button class="btn sm" data-a="addact">추가</button></h3>
+  <div class="wrap solo">${tableHTML([
+    {h:'기간',cls:'num',f:a=>esc(a.start_date||'')+(a.end_date&&a.end_date!==a.start_date?' ~ '+esc(a.end_date):'')},{h:'대회명',cls:'nm wrapc',f:a=>esc(a.event_name)},{h:'구분',f:a=>esc(a.scope||'')},
+    {h:'장소',f:a=>esc(a.place||'')},{h:'참가 직위',f:a=>esc(a.role||'')},{h:'일수',cls:'num',f:a=>a.days==null?'':a.days},{h:'',cls:'act',f:a=>`<button class="btn sm" data-a="editact" data-id="${a.id}">수정</button>`}
+  ], acts, {empty:'활동 실적이 없습니다.'})}</div>
+  <div class="grid2">
+    <div><h3 class="st">피복 치수 <small>연도별</small><span class="sp"></span><button class="btn sm" data-a="addsize">추가</button></h3>
+      <div class="wrap solo">${tableHTML([{h:'연도',cls:'num',f:s=>s.year},{h:'근무복 치수',f:s=>esc(s.size)},{h:'비고',f:s=>esc(s.note||'')},{h:'',cls:'act',f:s=>`<button class="btn sm" data-a="editsize" data-id="${s.id}">수정</button>`}], sizes, {empty:'기록이 없습니다.'})}</div></div>
+    <div><h3 class="st">발급 내역</h3>
+      <div class="wrap solo">${tableHTML([{h:'발급일',cls:'num',f:r=>esc(r.issued_on)},{h:'종류',f:r=>esc(r.kind)+(r.mode?` <span class="dim">(${esc(r.mode)})</span>`:'')},{h:'번호',cls:'num',f:r=>esc(r.doc_no)},{h:'용도',f:r=>esc(r.purpose||'')}], iss, {empty:'발급 내역이 없습니다.'})}</div></div>
+  </div>`;
+  const find = (arr, i) => arr.find(x=>String(x.id)===String(i));
+  view.onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const a = b.dataset.a, i = b.dataset.id;
+    if (a==='edit') editPerson(p); else if (a==='adddom') editDom(null,id); else if (a==='editdom') editDom(find(dom,i),id);
+    else if (a==='addintl') editIntl(null,id); else if (a==='editintl') editIntl(find(intl,i),id);
+    else if (a==='addact') editAct(null,id); else if (a==='editact') editAct(find(acts,i),id);
+    else if (a==='addsize') editSize(null,id); else if (a==='editsize') editSize(find(sizes,i),id);
+    else if (a==='renew') { ISS.sel = new Set([id]); ISS.type = find(dom,i).type; location.hash = 'issue'; }
+    else if (a==='card') showCards([find(dom,i)]);
+    else if (a==='cert1') { CERT.pid = id; CERT.kind = '심판 자격 확인서'; location.hash = 'certs'; }
+    else if (a==='cert2') { CERT.pid = id; CERT.kind = '심판 활동 실적 증명서'; location.hash = 'certs'; }
+  };
+};
+
+/* ───────── 국내 자격 / 국제 자격 ───────── */
+function keepFocus(id, fn){ fn(); const el = $(id); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+VIEWS.domestic = function(){
+  const st = VIEWS.domestic.st = VIEWS.domestic.st || {q:'',s:'',y:''};
+  const all = D.dom.map(l=>Object.assign({s:licState(l), pn:pname(l.person_id)}, l));
+  const years = [...new Set(all.map(l=>(l.acquired_on||l.issued_on||'').slice(0,4)).filter(Boolean))].sort();
+  const rows = all.filter(l => (!st.q || l.pn.includes(st.q) || l.license_no.includes(st.q)) && (!st.s || l.s.k===st.s) && (!st.y || (l.acquired_on||l.issued_on||'').startsWith(st.y)))
+    .sort((a,b)=>(a.expires_on||'9').localeCompare(b.expires_on||'9') || a.license_no.localeCompare(b.license_no));
+  const o = (v,l,c)=>`<option value="${v}"${v===c?' selected':''}>${l}</option>`;
+  view.innerHTML = `<h2 class="pt">국내 자격 <small>${rows.length}건 / 전체 ${all.length}건</small></h2>
+  <div class="bar"><input type="search" id="dq" placeholder="이름·자격번호 검색" value="${esc(st.q)}">
+    <select id="ds">${o('','상태 전체',st.s)}${o('ok','유효',st.s)}${o('warn','만료 임박',st.s)}${o('bad','만료',st.s)}${o('none','정지·취소',st.s)}</select>
+    <select id="dy">${o('','취득 연도 전체',st.y)}${years.map(y=>o(y,y+'년 취득',st.y)).join('')}</select><span class="sp"></span><a class="btn pri" href="#issue">자격증 발급</a></div>
+  <div class="wrap">${tableHTML([
+    {h:'이름',cls:'nm',f:l=>`<a class="lnk" href="#person/${l.person_id}">${esc(l.pn)}</a>`},{h:'종류',f:l=>esc(l.type)},{h:'자격번호',cls:'num',f:l=>esc(l.license_no)},{h:'취득일',cls:'num',f:l=>esc(l.acquired_on||'')},
+    {h:'근거 강습회',f:l=>esc(cname(l.course_id))},{h:'발급일',cls:'num',f:l=>esc(l.issued_on||'')},{h:'만료일',cls:'num',f:l=>esc(l.expires_on||'')},{h:'갱신',cls:'num',f:l=>{const n=D.ren.filter(r=>r.license_id===l.id).length;return n?n+'회':'';}},{h:'상태',f:l=>chip(l.s)},
+    {h:'',cls:'act',f:l=>`<button class="btn sm" data-id="${l.id}">수정</button>`}
+  ], rows, {empty:'조건에 맞는 자격이 없습니다.'})}</div>`;
+  $('dq').oninput = e => { st.q = e.target.value; keepFocus('dq', VIEWS.domestic); };
+  $('ds').oninput = e => { st.s = e.target.value; VIEWS.domestic(); }; $('dy').oninput = e => { st.y = e.target.value; VIEWS.domestic(); };
+  view.onclick = e => { const b = e.target.closest('button[data-id]'); if (b) { const l = D.dom.find(x=>String(x.id)===b.dataset.id); editDom(l, l.person_id); } };
+};
+VIEWS.intl = function(){
+  const rows = D.intl.map(l=>Object.assign({pn:pname(l.person_id)}, l)).sort((a,b)=>(a.grade||'Z').localeCompare(b.grade||'Z') || a.pn.localeCompare(b.pn,'ko'));
+  view.innerHTML = `<h2 class="pt">국제 자격 <small>${rows.length}건 · 활동중 ${new Set(rows.filter(l=>intlActive(l.person_id)).map(l=>l.person_id)).size}명</small><span class="sp"></span><button class="btn pri" id="addi">국제 자격 추가</button></h2>
+  <div class="wrap solo">${tableHTML([
+    {h:'이름',cls:'nm',f:l=>`<a class="lnk" href="#person/${l.person_id}">${esc(l.pn)}</a>`},{h:'발급 기구',f:l=>esc(l.body||'')},{h:'종류',f:l=>esc(l.kind||'')},{h:'등급',f:l=>l.grade?`<span class="gr">${esc(l.grade)}</span>`:''},
+    {h:'자격번호',cls:'num',f:l=>esc(l.license_no||'')},{h:'취득일',cls:'num',f:l=>esc(l.acquired_on||'')},{h:'근거 강습회',f:l=>esc(cname(l.course_id))},{h:'유효기간',cls:'num',f:l=>esc(l.expires_on||'')},
+    {h:'승인 종목',f:l=>esc(l.disciplines||'')},{h:'활동',f:l=>intlActive(l.person_id)?'활동중':'<span class="dim">—</span>'},{h:'',cls:'act',f:l=>`<button class="btn sm" data-id="${l.id}">수정</button>`}
+  ], rows, {empty:'국제 자격이 없습니다.'})}</div>
+  <div class="foot"><span>「활동중」은 직접 표시했거나, 최근 3년 안에 국제대회 활동 실적이 있으면 자동으로 표시됩니다.</span></div>`;
+  view.onclick = e => { const b = e.target.closest('button[data-id]'); if (b) { const l = D.intl.find(x=>String(x.id)===b.dataset.id); editIntl(l, l.person_id); } };
+  $('addi').onclick = () => formDialog('국제 자격 추가', [{k:'person_id',label:'심판',type:'select',req:true,options:[{v:'',l:'(선택)'}].concat(D.people.map(p=>({v:p.id,l:p.name+(p.birth?' ('+p.birth+')':'')})))}].concat(INTL_FIELDS()), {body:'ISSF',kind:'국제심판'}, v => q(sb.from('intl_licenses').insert(v)));
+};
+
+/* ───────── 자격증 발급 (신규·갱신) ───────── */
+const ISS = {sel:new Set(), type:'라이플', q:'', only:'', course:''};
+function drawCard(cv, l){
+  const p = P[l.person_id] || {name:''}, W = 1012, H = 638, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const F = '"Pretendard","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif';
+  x.fillStyle = '#fff'; x.fillRect(0,0,W,H);
+  x.fillStyle = '#16324f'; x.fillRect(0,0,W,150);
+  x.fillStyle = '#c98a1a'; x.fillRect(0,150,W,8);
+  x.fillStyle = '#fff'; x.textBaseline = 'middle';
+  x.font = `700 50px ${F}`; x.fillText('장애인사격 심판 자격증', 48, 62);
+  x.font = `400 23px ${F}`; x.globalAlpha = .85; x.fillText('Para Shooting Referee License · ' + ORG_EN, 50, 114); x.globalAlpha = 1;
+  x.strokeStyle = '#c5ccd6'; x.lineWidth = 2; x.setLineDash([8,6]); x.strokeRect(54, 196, 210, 270); x.setLineDash([]);   // 사진 자리
+  x.fillStyle = '#9aa3af'; x.font = `400 22px ${F}`; x.textAlign = 'center'; x.fillText('사진', 159, 331); x.textAlign = 'left';
+  const rows = [['성명', p.name + (p.name_en ? '  ' + p.name_en : '')], ['생년월일', p.birth || ''], ['자격 종류', '장애인사격심판 ' + l.type], ['자격번호', l.license_no], ['발급일', l.issued_on || ''], ['유효기간', (l.expires_on || '') + ' 까지']];
+  rows.forEach((r,i) => { const y = 214 + i*46; x.fillStyle = '#5b6675'; x.font = `400 24px ${F}`; x.fillText(r[0], 310, y); x.fillStyle = '#1b2430'; x.font = `${i===0||i===3?700:500} ${i===0?34:28}px ${F}`; x.fillText(r[1], 450, y); });
+  x.fillStyle = '#eef2f6'; x.fillRect(0, H-122, W, 122);
+  x.fillStyle = '#1b2430'; x.font = `400 22px ${F}`; x.fillText('위 사람은 본 연맹의 심판 자격을 취득하였음을 증명합니다.', 54, H-86);
+  x.font = `700 34px ${F}`; x.textAlign = 'right'; x.fillText(ORG + '회장', W-54, H-42); x.textAlign = 'left';
+  x.fillStyle = '#8b95a3'; x.font = `400 18px ${F}`; x.fillText('확인번호 ' + l.license_no + '-' + String(l.id||'').replace(/-/g,'').slice(0,6).toUpperCase(), 54, H-36);
+}
+function showCards(list){
+  const f = $('dlgf');
+  f.innerHTML = `<h2>자격증 파일 <small style="font-weight:400;font-size:12.5px;color:var(--faint)">${list.length}건</small></h2><div class="cards" id="cds"></div><div class="row"><button type="button" class="btn" id="cdx">닫기</button><button type="button" class="btn" id="cdp">인쇄 / PDF로 저장</button><button type="button" class="btn pri" id="cdall">그림 파일 모두 내려받기</button></div>`;
+  f.style.width = '760px'; $('dlg').hidden = false; f.onsubmit = e => e.preventDefault();
+  const save = (cv, l) => { const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `심판자격증_${l.license_no}_${pname(l.person_id)}.png`; a.click(); };
+  const cvs = list.map(l => { const fig = document.createElement('figure'), cv = document.createElement('canvas'); drawCard(cv, l); fig.appendChild(cv);
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${esc(pname(l.person_id))}</b><span class="dim">${esc(l.license_no)}</span><span class="sp"></span>`;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = '내려받기'; b.onclick = () => save(cv, l); cap.appendChild(b); fig.appendChild(cap); $('cds').appendChild(fig); return [cv, l]; });
+  $('cdall').onclick = () => cvs.forEach(([cv,l],i) => setTimeout(()=>save(cv,l), i*250));
+  $('cdp').onclick = () => printHTML('심판 자격증', `<style>@page{size:A4;margin:12mm}body{margin:0}img{width:85.6mm;height:54mm;margin:3mm;border:.2mm solid #ccc}</style>` + cvs.map(([cv])=>`<img src="${cv.toDataURL('image/png')}">`).join(''));
+  $('cdx').onclick = closeDlg;
+}
+function printHTML(title, body){
+  const w = window.open('', '_blank'); if (!w) { toast('팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.'); return; }
+  w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>${esc(title)}</title></head><body>${body}<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+  w.document.close();
+}
+VIEWS.issue = function(){
+  const y = today().getFullYear();
+  ISS.issued = ISS.issued || TODAY(); ISS.expires = ISS.expires || (y+5)+'-12-31';
+  const cur = pid => D.dom.find(l => l.person_id===pid && l.type===ISS.type && l.status!=='취소');
+  const cand = D.people.map(p => { const l = cur(p.id); return {p, l, s: l ? licState(l) : null}; })
+    .filter(c => (!ISS.q || c.p.name.includes(ISS.q)) && (!ISS.only || (ISS.only==='due' && c.s && (c.s.k==='warn'||c.s.k==='bad')) || (ISS.only==='new' && !c.l)));
+  const picked = [...ISS.sel].filter(id=>P[id]).map(id => ({p:P[id], l:cur(id)}));
+  const nNew = picked.filter(x=>!x.l).length, nRen = picked.length - nNew;
+  const o = (v,l,c)=>`<option value="${esc(v)}"${String(v)===String(c)?' selected':''}>${esc(l)}</option>`;
+  view.innerHTML = `<h2 class="pt">자격증 발급 <small>같은 종류의 자격증이 이미 있으면 갱신, 없으면 신규로 처리합니다.</small></h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 class="st" style="margin-top:0">1. 대상 고르기 <small>${ISS.sel.size}명 선택</small></h3>
+      <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><input type="search" id="iq" placeholder="이름 검색" value="${esc(ISS.q)}" style="flex:1;min-width:120px">
+        <select id="ionly">${o('','전체',ISS.only)}${o('due','만료 임박·만료만',ISS.only)}${o('new','자격 없는 사람만',ISS.only)}</select>
+        <button class="btn" id="iall">보이는 사람 모두</button><button class="btn" id="inone">선택 지우기</button></div>
+      <div class="pick" id="ipick">${cand.map(c=>`<label><input type="checkbox" value="${c.p.id}"${ISS.sel.has(c.p.id)?' checked':''}><b>${esc(c.p.name)}</b><span class="dim">${esc(c.p.birth||'')}</span><span class="sp"></span>${c.l?`<span class="dim num">${esc(c.l.license_no)} · ${esc(c.l.expires_on||'')}</span> <span class="chip c-${c.s.k}">${c.s.lab}</span>`:'<span class="chip c-none">자격 없음</span>'}</label>`).join('') || '<div class="empty">조건에 맞는 사람이 없습니다.</div>'}</div>
+    </div>
+    <div class="card">
+      <h3 class="st" style="margin-top:0">2. 발급 내용</h3>
+      <div class="frm">
+        <label>자격 종류</label><select id="itype">${o('라이플','장애인사격심판 라이플',ISS.type)}${o('산탄총','장애인사격심판 산탄총',ISS.type)}</select>
+        <label>근거 강습회</label><div style="display:flex;gap:6px"><select id="icourse">${o('','(선택 안 함)',ISS.course)}${D.courses.slice().sort((a,b)=>b.name.localeCompare(a.name,'ko')).map(c=>o(c.id,c.name,ISS.course)).join('')}</select><button class="btn" id="inewc" type="button">새 강습회</button></div>
+        <label>발급일</label><input type="date" id="iissued" value="${ISS.issued}">
+        <label>만료일</label><input type="date" id="iexp" value="${ISS.expires}">
+      </div>
+      <h3 class="st">3. 확인 <small>신규 ${nNew}명 · 갱신 ${nRen}명</small></h3>
+      <div class="wrap solo" style="max-height:230px">${tableHTML([
+        {h:'이름',cls:'nm',f:x=>esc(x.p.name)},{h:'처리',f:x=>x.l?'<span class="chip c-warn">갱신</span>':'<span class="chip c-ok">신규</span>'},
+        {h:'자격번호',cls:'num',f:x=>x.l?esc(x.l.license_no):'<span class="dim">새 번호 부여</span>'},{h:'만료일',cls:'num',f:x=>(x.l?esc(x.l.expires_on||'?')+' → ':'')+esc(ISS.expires)}
+      ], picked, {empty:'왼쪽에서 대상을 골라 주세요.'})}</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn pri" id="igo"${picked.length?'':' disabled'}>${picked.length}명 발급</button></div>
+    </div>
+  </div>`;
+  const re = VIEWS.issue;
+  $('iq').oninput = e => { ISS.q = e.target.value; keepFocus('iq', re); };
+  $('ionly').oninput = e => { ISS.only = e.target.value; re(); };
+  $('ipick').onchange = e => { if (e.target.checked) ISS.sel.add(e.target.value); else ISS.sel.delete(e.target.value); const top = $('ipick').scrollTop; re(); $('ipick').scrollTop = top; };
+  $('iall').onclick = () => { cand.forEach(c=>ISS.sel.add(c.p.id)); re(); };
+  $('inone').onclick = () => { ISS.sel.clear(); re(); };
+  $('itype').oninput = e => { ISS.type = e.target.value; re(); };
+  $('icourse').oninput = e => { ISS.course = e.target.value; };
+  $('iissued').oninput = e => { ISS.issued = e.target.value; };
+  $('iexp').onchange = e => { ISS.expires = e.target.value; re(); };
+  $('inewc').onclick = () => formDialog('새 강습회', [{k:'name',label:'강습회 이름',req:true},{k:'kind',label:'종류',type:'select',options:['신규','보수','국제']},{k:'start_date',label:'시작일',type:'date'},{k:'end_date',label:'종료일',type:'date'},{k:'place',label:'장소'},{k:'organizer',label:'주관'}], {kind:'신규',organizer:ORG}, async v => { const c = await q(sb.from('courses').insert(v).select().single()); ISS.course = c.id; });
+  $('igo').onclick = async () => {
+    if (!ISS.issued || !ISS.expires) return toast('발급일과 만료일을 입력해 주세요.');
+    if (!confirm(`${picked.length}명에게 자격증을 발급합니다. (신규 ${nNew}, 갱신 ${nRen})\n계속할까요?`)) return;
+    $('igo').disabled = true; const done = [], yr = Number(ISS.issued.slice(0,4)), course = ISS.course || null, who = curEmail.replace(ID_DOMAIN,'');
     try {
-      const chk = await sb.auth.signInWithPassword({ email: curEmail, password: p0 });
-      if (chk.error) return pwMsg("현재 비밀번호가 맞지 않습니다.");
-      const upd = await sb.auth.updateUser({ password: p1 });
-      if (upd.error) return pwMsg("변경하지 못했습니다: " + upd.error.message);
-      ["pw0","pw1","pw2"].forEach(i => $(i).value = "");
-      pwMsg("비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.", true);
-    } finally { $("pwsave").disabled = false; }
+      for (const x of picked){
+        let lic, mode;
+        if (x.l){ mode = '갱신';
+          await q(sb.from('license_renewals').insert({license_id:x.l.id, renewed_on:ISS.issued, prev_expires_on:x.l.expires_on, new_expires_on:ISS.expires, course_id:course}));
+          lic = await q(sb.from('domestic_licenses').update({issued_on:ISS.issued, expires_on:ISS.expires, status:'유효'}).eq('id', x.l.id).select().single());
+        } else { mode = '신규';
+          const no = await q(sb.rpc('next_license_no', {p_year: yr}));
+          lic = await q(sb.from('domestic_licenses').insert({person_id:x.p.id, type:ISS.type, license_no:no, acquired_on:ISS.issued, course_id:course, issued_on:ISS.issued, expires_on:ISS.expires, status:'유효'}).select().single());
+        }
+        await q(sb.from('issuances').insert({doc_no:`${lic.license_no} ${mode} ${ISS.issued}`, issued_on:ISS.issued, kind:'자격증', mode, person_id:x.p.id, license_id:lic.id, issued_by:who}));
+        done.push(lic.id);
+      }
+    } catch(e) { /* 오류는 알림으로 표시됨 */ }
+    ISS.sel.clear(); await loadAll(); re();
+    if (done.length){ toast(`${done.length}명 발급했습니다.`); showCards(done.map(id=>D.dom.find(d=>d.id===id)).filter(Boolean)); }
+  };
+};
+
+/* ───────── 활동 실적 ───────── */
+VIEWS.acts = function(){
+  const st = VIEWS.acts.st = VIEWS.acts.st || {q:'',y:'',s:''};
+  const all = D.acts.map(a=>Object.assign({pn:pname(a.person_id)}, a));
+  const years = [...new Set(all.map(a=>(a.start_date||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  const rows = all.filter(a => (!st.q || a.pn.includes(st.q) || a.event_name.includes(st.q)) && (!st.y || (a.start_date||'').startsWith(st.y)) && (!st.s || a.scope===st.s))
+    .sort((a,b)=>(b.start_date||'').localeCompare(a.start_date||'') || a.event_name.localeCompare(b.event_name,'ko') || a.pn.localeCompare(b.pn,'ko'));
+  const nEv = new Set(rows.map(a=>a.event_name+'|'+(a.start_date||''))).size;
+  const o = (v,l,c)=>`<option value="${v}"${v===c?' selected':''}>${l}</option>`;
+  view.innerHTML = `<h2 class="pt">활동 실적 <small>${rows.length}건 · 대회 ${nEv}개</small><span class="sp"></span><button class="btn pri" id="aadd">대회 실적 추가</button></h2>
+  <div class="bar"><input type="search" id="aq" placeholder="이름·대회명 검색" value="${esc(st.q)}"><select id="ay">${o('','연도 전체',st.y)}${years.map(y=>o(y,y+'년',st.y)).join('')}</select><select id="as">${o('','국내·국제 전체',st.s)}${o('국내','국내',st.s)}${o('국제','국제',st.s)}</select><span class="sp"></span><button class="btn" id="axls">엑셀로 내보내기</button></div>
+  <div class="wrap">${tableHTML([
+    {h:'기간',cls:'num',f:a=>esc(a.start_date||'')+(a.end_date&&a.end_date!==a.start_date?' ~ '+esc(a.end_date):'')},{h:'대회명',cls:'wrapc',f:a=>esc(a.event_name)},{h:'구분',f:a=>esc(a.scope||'')},{h:'장소',f:a=>esc(a.place||'')},
+    {h:'이름',cls:'nm',f:a=>`<a class="lnk" href="#person/${a.person_id}">${esc(a.pn)}</a>`},{h:'참가 직위',f:a=>esc(a.role||'')},{h:'일수',cls:'num',f:a=>a.days==null?'':a.days},{h:'',cls:'act',f:a=>`<button class="btn sm" data-id="${a.id}">수정</button>`}
+  ], rows, {empty:'활동 실적이 없습니다. 「대회 실적 추가」로 대회 하나에 여러 명을 한꺼번에 넣을 수 있습니다.'})}</div>`;
+  const re = VIEWS.acts;
+  $('aq').oninput = e => { st.q = e.target.value; keepFocus('aq', re); };
+  $('ay').oninput = e => { st.y = e.target.value; re(); }; $('as').oninput = e => { st.s = e.target.value; re(); };
+  view.onclick = e => { const b = e.target.closest('button[data-id]'); if (b) { const a = D.acts.find(x=>String(x.id)===b.dataset.id); editAct(a, a.person_id); } };
+  $('axls').onclick = () => xlsxDownload(`활동실적_${TODAY()}.xlsx`, [{name:'활동 실적', widths:[12,12,36,8,18,10,14,6], rows:[['시작일','종료일','대회명','구분','장소','이름','참가 직위','일수']].concat(rows.map(a=>[a.start_date,a.end_date,a.event_name,a.scope,a.place,a.pn,a.role,a.days]))}]);
+  $('aadd').onclick = () => {
+    const extra = `<h3 class="st">참가자 <small>이름을 고르고 직위를 적습니다. 직위를 비우면 기본 직위가 들어갑니다.</small></h3><input type="search" id="apq" placeholder="이름 검색" style="width:100%;margin-bottom:6px"><div class="pick" id="apk" style="max-height:220px">${D.people.map(p=>`<label data-n="${esc(p.name)}"><input type="checkbox" value="${p.id}"><b>${esc(p.name)}</b><span class="dim">${esc(p.birth||'')}</span><span class="sp"></span><input type="text" data-role="${p.id}" placeholder="직위" list="roles" style="width:130px;height:28px"></label>`).join('')}</div>`;
+    formDialog('대회 실적 추가', [{k:'event_name',label:'대회명',req:true},{k:'scope',label:'구분',type:'select',options:['국내','국제']},{k:'start_date',label:'시작일',type:'date',req:true},{k:'end_date',label:'종료일',type:'date'},{k:'place',label:'장소'},{k:'role',label:'기본 직위',list:'roles'},{k:'days',label:'일수',type:'number'}], {scope:'국내',role:'심판'}, async v => {
+      const ids = [...document.querySelectorAll('#apk input[type=checkbox]:checked')].map(c=>c.value);
+      if (!ids.length) throw new Error('참가자를 한 명 이상 골라 주세요.');
+      const base = v.role; delete v.role;
+      await q(sb.from('activities').insert(ids.map(id => Object.assign({}, v, {person_id:id, role:(document.querySelector(`#apk input[data-role="${id}"]`).value.trim() || base)}))));
+    }, {extra, ok:'추가'});
+    $('apq').oninput = e => document.querySelectorAll('#apk label').forEach(l => l.style.display = l.dataset.n.includes(e.target.value.trim()) ? '' : 'none');
+  };
+};
+
+/* ───────── 증명서 발급 ───────── */
+const CERT = {pid:'', kind:'심판 자격 확인서', lang:'국문', purpose:'제출용'};
+function certHTML(r){
+  const d = r.payload, en = d.lang === '영문', p = d.person, dt = r.issued_on, parts = dt.split('-');
+  const dateTxt = en ? new Date(dt+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : `${parts[0]}년 ${Number(parts[1])}월 ${Number(parts[2])}일`;
+  const isLic = d.kind === '심판 자격 확인서';
+  const title = en ? (isLic ? 'CERTIFICATE OF REFEREE LICENSE' : 'CERTIFICATE OF REFEREE ACTIVITIES') : (isLic ? '심 판 자 격 확 인 서' : '심 판 활 동 실 적 증 명 서');
+  const head = en ? [['Name', p.name_en || p.name], ['Date of Birth', p.birth||''], ['Affiliation', p.region||''], ['Purpose', d.purpose||'']] : [['성명', p.name], ['생년월일', p.birth||''], ['소속', p.region||''], ['용도', d.purpose||'']];
+  let body;
+  if (isLic) body = `<table class="b"><tr>${(en?['Category','License','License No.','Date of Acquisition','Valid until','Remarks']:['구분','자격 종류','자격번호','취득일','유효기간','비고']).map(h=>`<th>${h}</th>`).join('')}</tr>` +
+    d.dom.map(l=>`<tr><td>${en?'Domestic':'국내'}</td><td>${en?'Para Shooting Referee ('+(l.type==='산탄총'?'Shotgun':'Rifle')+')':'장애인사격심판 '+esc(l.type)}</td><td>${esc(l.license_no)}</td><td>${esc(l.acquired_on||'')}</td><td>${esc(l.expires_on||'')}</td><td>${en?'':esc(l.course||'')}</td></tr>`).join('') +
+    d.intl.map(l=>`<tr><td>${en?'International':'국제'}</td><td>${esc((l.body||'')+' '+(en?'Judge':'국제심판')+(l.grade?' '+l.grade:''))}</td><td>${esc(l.license_no||'')}</td><td>${esc(l.acquired_on||'')}</td><td>${esc(l.expires_on||'')}</td><td></td></tr>`).join('') +
+    (d.dom.length+d.intl.length ? '' : `<tr><td colspan="6">${en?'No record':'기록 없음'}</td></tr>`) + `</table>`;
+  else body = `<table class="b"><tr>${(en?['Period','Competition','Venue','Role','Days']:['기간','대회명','장소','참가 직위','일수']).map(h=>`<th>${h}</th>`).join('')}</tr>` +
+    (d.acts.length ? d.acts.map(a=>`<tr><td>${esc(a.start_date||'')}${a.end_date&&a.end_date!==a.start_date?' ~ '+esc(a.end_date):''}</td><td style="text-align:left">${esc(a.event_name)}</td><td>${esc(a.place||'')}</td><td>${esc(a.role||'')}</td><td>${a.days==null?'':a.days}</td></tr>`).join('') : `<tr><td colspan="5">${en?'No record':'기록 없음'}</td></tr>`) + `</table>`;
+  return `<style>@page{size:A4;margin:22mm 20mm}body{font-family:"Batang","바탕","Malgun Gothic",serif;color:#000;font-size:12pt;line-height:1.6}
+  .no{font-size:11pt}.t{text-align:center;font-size:${en?20:26}pt;font-weight:700;margin:16mm 0 12mm;letter-spacing:${en?'.02em':'.1em'}}
+  table{width:100%;border-collapse:collapse}th,td{border:.3mm solid #000;padding:2.2mm 2.5mm;text-align:center;font-size:11pt}th{background:#f0f0f0;font-weight:700}
+  table.h th{width:26%}table.h td{text-align:left}.b{margin-top:8mm}.s{text-align:center;margin:16mm 0 12mm;font-size:13pt}.d{text-align:center;font-size:13pt;margin-bottom:14mm}
+  .o{text-align:center;font-size:${en?16:22}pt;font-weight:700;letter-spacing:${en?'0':'.08em'}}.seal{display:inline-block;width:22mm;height:22mm;border:.3mm dashed #999;color:#999;font-size:9pt;font-weight:400;letter-spacing:0;line-height:22mm;vertical-align:middle;margin-left:4mm}
+  @media print{.seal{border-color:transparent;color:transparent}}</style>
+  <div class="no">${en?'No. KSFD ':'장사연 '}${esc(r.doc_no)}${en?'':'호'}</div><div class="t">${title}</div>
+  <table class="h">${head.map(([k,v])=>`<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table>${body}
+  <div class="s">${en ? 'This is to certify that the above is true and correct.' : '상기 사실을 확인(증명)합니다.'}</div><div class="d">${dateTxt}</div>
+  <div class="o">${en ? 'President, '+ORG_EN : ORG+'회장'}<span class="seal">${en?'seal':'직인'}</span></div>`;
+}
+VIEWS.certs = function(){
+  const o = (v,l,c)=>`<option value="${esc(v)}"${String(v)===String(c)?' selected':''}>${esc(l)}</option>`;
+  const led = D.iss.filter(r=>r.kind!=='자격증').sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
+  view.innerHTML = `<h2 class="pt">증명서 발급 <small>발급번호는 연도-일련번호로 자동 부여되고, 발급 대장에 남습니다.</small></h2>
+  <div class="card" style="max-width:640px"><div class="frm">
+    <label>대상</label><select id="cp">${o('','(선택)',CERT.pid)}${D.people.map(p=>o(p.id,p.name+(p.birth?' ('+p.birth+')':''),CERT.pid)).join('')}</select>
+    <label>증명서 종류</label><select id="ck">${o('심판 자격 확인서','심판 자격 확인서',CERT.kind)}${o('심판 활동 실적 증명서','심판 활동 실적 증명서',CERT.kind)}</select>
+    <label>언어</label><select id="cl">${o('국문','국문',CERT.lang)}${o('영문','영문',CERT.lang)}</select>
+    <label>용도</label><input type="text" id="cu" value="${esc(CERT.purpose)}">
+    <label>발급일</label><input type="date" id="cd" value="${TODAY()}">
+  </div><div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn pri" id="cgo">발급하고 인쇄</button></div></div>
+  <h3 class="st">발급 대장 <small>${led.length}건</small><span class="sp"></span><button class="btn sm" id="cxls">엑셀로 내보내기</button></h3>
+  <div class="wrap solo">${tableHTML([
+    {h:'발급번호',cls:'num',f:r=>esc(r.doc_no)},{h:'발급일',cls:'num',f:r=>esc(r.issued_on)},{h:'종류',f:r=>esc(r.kind)+(r.payload&&r.payload.lang==='영문'?' <span class="dim">(영문)</span>':'')},{h:'성명',cls:'nm',f:r=>esc(pname(r.person_id))},{h:'용도',f:r=>esc(r.purpose||'')},{h:'발급자',f:r=>esc(r.issued_by||'')},
+    {h:'',cls:'act',f:r=>r.payload?`<button class="btn sm" data-id="${r.id}">다시 인쇄</button>`:''}
+  ], led, {empty:'아직 발급한 증명서가 없습니다.'})}</div>`;
+  ['cp','ck','cl','cu'].forEach((id,i) => $(id).oninput = e => { CERT[['pid','kind','lang','purpose'][i]] = e.target.value; });
+  view.onclick = e => { const b = e.target.closest('button[data-id]'); if (b) { const r = D.iss.find(x=>String(x.id)===b.dataset.id); printHTML(r.kind+' '+r.doc_no, certHTML(r)); } };
+  $('cxls').onclick = () => xlsxDownload(`증명서발급대장_${TODAY()}.xlsx`, [{name:'발급 대장', widths:[12,12,22,10,16,10], rows:[['발급번호','발급일자','종류','성명','용도','발급자']].concat(led.map(r=>[r.doc_no,r.issued_on,r.kind,pname(r.person_id),r.purpose,r.issued_by]))}]);
+  $('cgo').onclick = async () => {
+    const p = P[CERT.pid], dt = $('cd').value; if (!p) return toast('대상을 골라 주세요.'); if (!dt) return toast('발급일을 입력해 주세요.');
+    $('cgo').disabled = true;
+    try {
+      const payload = {kind:CERT.kind, lang:CERT.lang, purpose:CERT.purpose, person:{name:p.name,name_en:p.name_en,birth:p.birth,region:p.region},
+        dom: domOf(p.id).filter(l=>l.status!=='취소').map(l=>({type:l.type,license_no:l.license_no,acquired_on:l.acquired_on||l.issued_on,expires_on:l.expires_on,course:cname(l.course_id)})),
+        intl: intlOf(p.id).map(l=>({body:l.body,grade:l.grade,license_no:l.license_no,acquired_on:l.acquired_on,expires_on:l.expires_on})),
+        acts: actsOf(p.id).slice().reverse().map(a=>({start_date:a.start_date,end_date:a.end_date,event_name:a.event_name,place:a.place,role:a.role,days:a.days}))};
+      const no = await q(sb.rpc('next_doc_no', {p_year: Number(dt.slice(0,4))}));
+      const r = await q(sb.from('issuances').insert({doc_no:no, issued_on:dt, kind:CERT.kind, person_id:p.id, purpose:CERT.purpose, issued_by:curEmail.replace(ID_DOMAIN,''), payload}).select().single());
+      printHTML(r.kind+' '+r.doc_no, certHTML(r)); await refresh(); toast(`${no}호로 발급했습니다.`);
+    } catch(e) {} finally { if ($('cgo')) $('cgo').disabled = false; }
+  };
+};
+
+/* ───────── 명단 출력 ───────── */
+VIEWS.export = function(){
+  const years = [...new Set(D.dom.map(l=>(l.acquired_on||l.issued_on||'').slice(0,4)).filter(Boolean))].sort().reverse();
+  view.innerHTML = `<h2 class="pt">명단 출력 <small>제출용 양식 그대로 엑셀 파일로 내려받습니다.</small></h2>
+  <div class="bar solo"><label for="eb" style="color:var(--sub);font-size:13px">기준일</label><input type="date" id="eb" value="${TODAY()}"><span class="dim" style="font-size:12.5px">기준일에 유효한 자격만 담습니다.</span></div>
+  <div class="wrap solo"><table><tbody>
+    <tr><td class="nm">등록 심판 명단</td><td class="wrapc dim">국내 장애인사격 심판자격 자격증 소지자 목록 (순번, 취득년도, 자격번호, 이름, 자격구분, 생년월일, 발급일자, 만료일자)</td><td class="act"><button class="btn pri" id="e1">내려받기</button></td></tr>
+    <tr><td class="nm">연도별 심판 양성 명단</td><td class="wrapc dim">해당 연도에 자격을 취득한 사람 (번호, 이름, 자격번호, 자격명, 근거 강습회) · <select id="ey" style="height:28px">${years.map(y=>`<option>${y}</option>`).join('')}</select> 년과 그 전 해, 2개년</td><td class="act"><button class="btn pri" id="e2">내려받기</button></td></tr>
+    <tr><td class="nm">국제심판 현황</td><td class="wrapc dim">이름, 발급 기구, 등급, 자격번호, 유효기간, 활동 여부 (최근 3년 안 국제대회 활동 기준)</td><td class="act"><button class="btn pri" id="e3">내려받기</button></td></tr>
+    <tr><td class="nm">전체 자료 백업</td><td class="wrapc dim">모든 표를 한 파일에 시트별로 담습니다. 매달 내려받아 연맹 공유 폴더에 보관합니다.</td><td class="act"><button class="btn" id="e4">내려받기</button></td></tr>
+  </tbody></table></div>`;
+  const base = () => $('eb').value || TODAY();
+  $('e1').onclick = () => { const b = base();
+    const ls = D.dom.filter(l=>l.status==='유효' && (!l.expires_on || l.expires_on >= b) && (l.acquired_on||l.issued_on||'') <= b).sort((a,c)=>a.license_no.localeCompare(c.license_no));
+    xlsxDownload(`등록심판명단_${b}.xlsx`, [{name:'등록 심판 명단', widths:[6,10,12,10,10,12,12,12], rows:[[`${ORG} 국내 장애인사격 심판자격 자격증 소지자 목록 (${b} 기준)`],['순번','취득년도','자격번호','이름','자격구분','생년월일','발급일자','만료일자']].concat(ls.map((l,i)=>[i+1,(l.acquired_on||l.issued_on||'').slice(0,4),l.license_no,pname(l.person_id),l.type,(P[l.person_id]||{}).birth||'',l.issued_on||'',l.expires_on||'']))}]); };
+  $('e2').onclick = () => { const y1 = Number($('ey').value), sheets = [y1-1, y1].map(y => { const ls = D.dom.filter(l=>(l.acquired_on||l.issued_on||'').startsWith(String(y))).sort((a,c)=>a.license_no.localeCompare(c.license_no));
+      return {name:`${y}년`, widths:[6,10,12,24,26], rows:[[`${y}년도 ${ORG} 국내심판강습회 합격자`],['번호','이름','자격번호','자격명','근거 강습회']].concat(ls.map((l,i)=>[i+1,pname(l.person_id),l.license_no,'장애인사격심판'+l.type,cname(l.course_id)]))}; });
+    xlsxDownload(`연도별심판양성명단_${y1-1}-${y1}.xlsx`, sheets); };
+  $('e3').onclick = () => { const b = base(), ls = D.intl.slice().sort((a,c)=>(a.grade||'Z').localeCompare(c.grade||'Z') || pname(a.person_id).localeCompare(pname(c.person_id),'ko'));
+    xlsxDownload(`국제심판현황_${b}.xlsx`, [{name:'국제심판 현황', widths:[6,10,10,8,12,12,10], rows:[[`${ORG} 국제심판 현황 (${b} 기준) · 총 ${ls.length}명, 활동중 ${ls.filter(l=>intlActive(l.person_id)).length}명`],['번호','이름','발급 기구','등급','자격번호','유효기간','활동 여부']].concat(ls.map((l,i)=>[i+1,pname(l.person_id),l.body||'',l.grade||'',l.license_no||'',l.expires_on||'',intlActive(l.person_id)?'활동중':'']))}]); };
+  $('e4').onclick = () => { const names = {people:'사람',dom:'국내 자격',intl:'국제 자격',ren:'갱신 이력',courses:'강습회',acts:'활동 실적',sizes:'피복 치수',iss:'발급 대장'};
+    xlsxDownload(`심판관리_전체백업_${TODAY()}.xlsx`, Object.keys(names).map(k => { const rows = D[k], cols = rows.length ? Object.keys(rows[0]) : ['(자료 없음)'];
+      return {name:names[k], rows:[cols].concat(rows.map(r=>cols.map(c=>r[c]==null?'':typeof r[c]==='object'?JSON.stringify(r[c]):r[c])))}; })); };
+};
+
+/* ───────── 로그인 · 비밀번호 ───────── */
+document.body.insertAdjacentHTML('beforeend', '<datalist id="roles"><option>심판위원장</option><option>부심판위원장</option><option>사대심판</option><option>표적심판</option><option>장비검사</option><option>기록(RTS)</option><option>결선심판</option><option>상임심판</option><option>심판</option><option>기술대표(TD)</option><option>배심</option></datalist><datalist id="bodies"><option>ISSF</option><option>WSPS</option></datalist>');
+async function enter(user){
+  $('lerr').style.color = 'var(--sub)'; $('lerr').textContent = '자료를 불러오는 중입니다…';
+  try { await loadAll(); } catch(e){ $('lerr').style.color = ''; $('lerr').textContent = '자료를 불러오지 못했습니다: ' + (e.message||e); return; }
+  $('login').remove(); document.body.classList.remove('locked');
+  curEmail = user.email || ''; $('who').textContent = curEmail.replace(ID_DOMAIN,'') + ' 님';
+  route();
+}
+$('logout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+const pwMsg = (t, ok) => { $('pwmsg').textContent = t; $('pwmsg').classList.toggle('ok', !!ok); };
+const pwClose = () => { $('pwdlg').hidden = true; ['pw0','pw1','pw2'].forEach(i => $(i).value = ''); pwMsg(''); };
+$('pwbtn').addEventListener('click', () => { $('pwdlg').hidden = false; $('pw0').focus(); });
+$('pwcancel').addEventListener('click', pwClose);
+$('pwdlg').addEventListener('mousedown', e => { if (e.target === $('pwdlg')) pwClose(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('pwdlg').hidden) pwClose(); else if (!$('dlg').hidden) closeDlg(); });
+$('pwf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const p0 = $('pw0').value, p1 = $('pw1').value, p2 = $('pw2').value;
+  if (!p0 || !p1 || !p2) return pwMsg('세 칸을 모두 입력해 주세요.');
+  if (p1.length < 8) return pwMsg('새 비밀번호는 8자 이상이어야 합니다.');
+  if (p1 !== p2) return pwMsg('새 비밀번호와 확인이 서로 다릅니다.');
+  if (p1 === p0) return pwMsg('새 비밀번호가 현재 비밀번호와 같습니다.');
+  $('pwsave').disabled = true; pwMsg('');
+  try {
+    const chk = await sb.auth.signInWithPassword({ email: curEmail, password: p0 });
+    if (chk.error) return pwMsg('현재 비밀번호가 맞지 않습니다.');
+    const upd = await sb.auth.updateUser({ password: p1 });
+    if (upd.error) return pwMsg('변경하지 못했습니다: ' + upd.error.message);
+    ['pw0','pw1','pw2'].forEach(i => $(i).value = '');
+    pwMsg('비밀번호를 바꿨습니다. 다음 로그인부터 새 비밀번호를 쓰세요.', true);
+  } finally { $('pwsave').disabled = false; }
+});
+window.addEventListener('DOMContentLoaded', async () => {
+  const { data:{ session } } = await sb.auth.getSession();
+  if (session) { enter(session.user); return; }
+  $('uid').focus();
+  $('lf').addEventListener('submit', async e => {
+    e.preventDefault();
+    const id = $('uid').value.trim(), pw = $('upw').value; if (!id || !pw) return;
+    $('lerr').style.color = ''; $('lerr').textContent = '';
+    const btn = $('lf').querySelector('button'); btn.disabled = true;
+    const { data, error } = await sb.auth.signInWithPassword({ email: id.includes('@') ? id : id + ID_DOMAIN, password: pw });
+    btn.disabled = false;
+    if (error) { $('lerr').textContent = '아이디 또는 비밀번호가 맞지 않습니다.'; $('upw').value = ''; return; }
+    enter(data.user);
   });
-  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
-  window.addEventListener("DOMContentLoaded", async () => {
-    const { data:{ session } } = await sb.auth.getSession();
-    if (session) { enter(session.user); return; }
-    $("uid").focus();
-    $("lf").addEventListener("submit", async e => {
-      e.preventDefault();
-      const id = $("uid").value.trim(), pw = $("upw").value;
-      if (!id || !pw) return;
-      $("lerr").style.color = ""; $("lerr").textContent = "";
-      const btn = $("lf").querySelector("button"); btn.disabled = true;
-      const { data, error } = await sb.auth.signInWithPassword({ email: id.includes("@") ? id : id + ID_DOMAIN, password: pw });
-      btn.disabled = false;
-      if (error) { $("lerr").textContent = "아이디 또는 비밀번호가 맞지 않습니다."; $("upw").value = ""; return; }
-      enter(data.user);
-    });
-  });
+});
 })();
 </script>
 </body>

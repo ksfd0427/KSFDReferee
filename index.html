@@ -248,7 +248,7 @@ function formDialog(title, fields, val, onSave, opt){
       out[x.k] = v;
     }
     $('dlgok').disabled = true;
-    try { await onSave(out); closeDlg(); await refresh(); toast('저장했습니다.'); }
+    try { const go = await onSave(out); closeDlg(); await loadAll(); if (typeof go === 'string' && location.hash !== '#'+go) location.hash = go; else route(); toast('저장했습니다.'); }
     catch(err){ if ($('dlgmsg')) $('dlgmsg').textContent = '저장하지 못했습니다: ' + (err.message||err); }
     finally { if ($('dlgok')) $('dlgok').disabled = false; }
   };
@@ -376,7 +376,7 @@ const PERSON_FIELDS = [
 function editPerson(p){
   formDialog(p ? '기본 정보 수정' : '심판 추가', PERSON_FIELDS, p || {status:'활동'}, async v => {
     if (p) await q(sb.from('people').update(v).eq('id', p.id));
-    else { const r = await q(sb.from('people').insert(v).select().single()); location.hash = 'person/'+r.id; }
+    else { const r = await q(sb.from('people').insert(v).select().single()); return 'person/'+r.id; }   // 자료를 다시 읽은 뒤 개인 카드로 이동
   }, p ? {onDelete: async () => { await q(sb.from('people').delete().eq('id', p.id)); location.hash = 'list'; }} : {});
 }
 
